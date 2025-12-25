@@ -1,0 +1,84 @@
+\section{Introdução e Contexto Histórico}
+
+\subsection{A Era da Escala Dennard e seus Limites}
+Desde a invenção do circuito integrado por Jack Kilby e Robert Noyce, a indústria de semicondutores tem seguido fielmente a Lei de Moore, dobrando o número de transistores por chip a cada 18-24 meses. Durante décadas, este progresso foi sustentado pela "Escala de Dennard" (1974), que postulava que, ao reduzir as dimensões físicas ($L, W, t_{ox}$) e a tensão de alimentação ($V_{DD}$) por um fator $k$, o desempenho aumentaria mantendo a densidade de potência constante.
+
+No entanto, por volta dos nós tecnológicos de 90nm e 65nm (anos 2000), a escala de Dennard colapsou. A impossibilidade de reduzir $V_{th}$ (devido à corrente de fuga *off-state* exponencial) impediu a redução de $V_{DD}$, levando a uma crise de densidade de potência (Dark Silicon).
+
+\subsection{A Revolução 3D: O Surgimento do FinFET}
+Para superar os efeitos de canal curto (SCE) que plagiavam os MOSFETs planares abaixo de 28nm, Chenming Hu e sua equipe na UC Berkeley propuseram, no final dos anos 90, uma estrutura de porta dupla (Double-Gate) que evoluiu para o FinFET (Fin Field-Effect Transistor).
+A introdução comercial do FinFET pela Intel em 2011 (nó de 22nm, codinome Ivy Bridge) marcou a maior mudança na estrutura do transistor em 50 anos. Ao levantar o canal para a terceira dimensão, o gate pôde envolver a região ativa em três lados, restaurando o controle eletrostático sobre o canal e permitindo o desligamento eficaz do dispositivo mesmo com comprimentos de porta extremamente curtos.
+
+
+\subsection{Conceito Intuitivo: O Transistor como uma Torneira}
+Antes de adentrarmos no formalismo matemático, é útil entender o funcionamento do transistor através de uma analogia simples. Imagine uma torneira de água. A água que flui do cano representa a corrente elétrica (elétrons). A manopla que giramos para abrir ou fechar o fluxo representa a "Porta" (Gate) do transistor. 
+\begin{itemize}
+    \item \textbf{Transistor Planar (Antigo):} Imagine que a manopla controla o fluxo apertando uma mangueira de jardim apenas por cima. Se a mangueira for muito larga, apertar apenas em cima pode não ser suficiente para estancar totalmente a água; um pouco sempre vaza. Isso é o que acontece nos chips antigos quando tentamos diminuí-los: eles "vazam" energia.
+    \item \textbf{FinFET (Moderno):} Agora, imagine que, em vez de apertar a mangueira só por cima, a manopla é capaz de "agarrar" a mangueira pelos três lados (esquerda, direita e cima). Isso oferece um controle muito mais firme. Com esse "abraço" tridimensional, conseguimos fechar a torneira completamente com muito menos força (energia). 
+\end{itemize}
+No mundo dos processadores, essa estrutura 3D (a "barbatana" ou \textit{fin}) permite que coloquemos bilhões de torneiras num espaço minúsculo, todas fechando perfeitamente sem vazamentos, o que é crucial para as modernas \textbf{GPUs} (Unidades de Processamento Gráfico) de alta performance.
+
+\subsection{Contexto Histórico e a Lei de Moore}
+A Lei de Moore, que tem guiado a indústria de semicondutores por décadas, prevê que o número de transistores em um circuito integrado dobra aproximadamente a cada dois anos. Para manter essa tendência, as dimensões físicas dos transistores de efeito de campo de metal-óxido-semicondutor (MOSFETs) têm sido continuamente reduzidas. No entanto, à medida que o comprimento do canal ($L_g$) se aproxima de escalas nanométricas (abaixo de 20 nm), os transistores planos convencionais enfrentam desafios severos, conhecidos coletivamente como Efeitos de Canal Curto (SCE - \textit{Short Channel Effects}).
+
+Entre os principais problemas dos MOSFETs planares em nanoescala estão:
+\begin{itemize}
+    \item \textbf{DIBL (Drain Induced Barrier Lowering)}: A tensão de dreno afeta a barreira de potencial da fonte, degradando o controle da porta.
+    \item \textbf{Aumento da Corrente de Fuga ($I_{off}$)}: Correntes de tunelamento e difusão sublinear aumentam o consumo de potência estática.
+    \item \textbf{Variação da Tensão de Limiar ($V_{th}$)}: Flutuações na dopagem aleatória causam variabilidade inaceitável entre dispositivos.
+\end{itemize}
+
+Para superar essas limitações, a estrutura do transistor evoluiu de um dispositivo planar 2D para uma arquitetura tridimensional (3D), culminando no desenvolvimento do FinFET (Fin-shaped Field Effect Transistor). O FinFET é um dispositivo de porta dupla (ou tripla) onde o canal condutor é uma fina "barbatana" de silício vertical, cercada pela porta em três lados \cite{hisamoto2000finfet, colinge2008finfets}.
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[scale=0.8]
+        % Planar MOSFET
+        \begin{scope}[xshift=-6cm, yshift=0cm]
+            \draw[fill=gray!20] (0,0) -- (4,0) -- (5,1) -- (1,1) -- cycle; % Substrate
+            \draw[fill=blue!30] (0.5,1) -- (1.5,1) -- (1.5,1.2) -- (0.5,1.2) -- cycle; % Source
+            \draw[fill=blue!30] (3.5,1) -- (4.5,1) -- (4.5,1.2) -- (3.5,1.2) -- cycle; % Drain
+            \draw[fill=red!40, opacity=0.8] (1.5,1.2) -- (3.5,1.2) -- (4.0,1.5) -- (2.0,1.5) -- cycle; % Gate
+            \node at (2.5, -0.5) {\textbf{(a) MOSFET Planar}};
+            \node at (0.8, 1.5) {Source};
+            \node at (4.0, 1.5) {Drain};
+            \node at (2.8, 1.8) {Gate};
+        \end{scope}
+
+        % FinFET
+        \begin{scope}[xshift=2cm, yshift=0cm]
+             % Fin
+            \draw[fill=gray!40] (1,0) -- (1,2) -- (4,2) -- (4,0) -- cycle; % Base
+            \draw[fill=blue!30] (2.2,0) -- (2.2,2.5) -- (2.8,2.5) -- (2.8,0) -- cycle; % Fin body hidden part
+            
+            % Source Block
+            \draw[fill=blue!50] (0.5,1) -- (1.5,1) -- (1.8,1.5) -- (0.8,1.5) -- cycle; % S front
+            \draw[fill=blue!50] (1.5,1) -- (1.5,0) -- (1.8,0.5) -- (1.8,1.5) -- cycle; % S side
+            \node at (1.0, 1.8) {Source};
+
+            % Drain Block
+            \draw[fill=blue!50] (3.5,1) -- (4.5,1) -- (4.8,1.5) -- (3.8,1.5) -- cycle; % D front
+            \draw[fill=blue!50] (4.5,1) -- (4.5,0) -- (4.8,0.5) -- (4.8,1.5) -- cycle; % D side
+            \node at (4.2, 1.8) {Drain};
+
+            % Gate wrapping around Fin
+            % Gate Top
+            \draw[fill=red!50] (2.0,1.2) -- (3.0,1.2) -- (3.3,1.7) -- (2.3,1.7) -- cycle;
+            % Gate Side (simplified)
+            \draw[fill=red!50] (2.0,0) -- (2.3,0.5) -- (2.3,1.7) -- (2.0,1.2) -- cycle;
+            
+            \node at (2.5, -0.5) {\textbf{(b) FinFET}};
+            \node at (2.7, 2.0) {Gate};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Comparação esquemática entre (a) MOSFET Planar convencional e (b) Transistor FinFET 3D. No FinFET, a porta envolve o canal (barbatana), proporcionando controle eletrostático superior.}
+    \label{fig:planar_vs_finfet}
+\end{figure}
+
+Esta estrutura confere ao FinFET um controle eletrostático superior sobre o canal, reduzindo drasticamente os efeitos de canal curto e permitindo a operação com tensões de dreno menores e menor corrente de fuga. A largura efetiva do canal ($W_{eff}$) em um FinFET é dada por:
+\begin{equation}
+    W_{eff} = 2 H_{fin} + W_{fin}
+\end{equation}
+onde $H_{fin}$ é a altura da barbatana e $W_{fin}$ é a sua largura. Essa geometria permite densidades de corrente mais altas por unidade de área planar.
+
+Neste artigo, exploraremos a física fundamental que governa a operação dos FinFETs, incluindo a quantização de energia devido ao confinamento espacial na barbatana ultrafina (efeitos quânticos), a modelagem eletrostática 3D, e apresentaremos resultados numéricos detalhados que ilustram o despenho superior desses dispositivos em comparação com tecnologias anteriores.

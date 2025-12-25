@@ -1,0 +1,122 @@
+\begin{thebibliography}{10}
+
+\bibitem{hisamoto2000finfet}
+D.~Hisamoto, W.-C. Lee, J.~Kedzierski, H.~Takeuchi, K.~Asano, C.~Kuo,
+  E.~Anderson, T.-J. King, J.~Bokor, and C.~Hu, ``Finfet-a self-aligned
+  double-gate mosfet scalable to 20 nm,'' {\em IEEE Transactions on Electron
+  Devices}, vol.~47, no.~12, pp.~2320--2325, 2000.
+
+\bibitem{colinge2008finfets}
+J.-P. Colinge, ``Finfets and other multi-gate transistors,'' {\em Springer
+  Science \& Business Media}, 2008.
+
+\bibitem{taur2013fundamentals}
+Y.~Taur and T.~H. Ning, {\em Fundamentals of modern VLSI devices}.
+\newblock Cambridge university press, 2013.
+
+\bibitem{lundstrom2002fundamentals}
+M.~Lundstrom, {\em Fundamentals of carrier transport}.
+\newblock Cambridge University Press, 2002.
+
+\bibitem{auth201222nm}
+C.~Auth, C.~Allen, A.~Blattner, D.~Bergstrom, M.~Brazier, M.~Bost, M.~Buehler,
+  V.~Chikarmane, T.~Ghani, T.~Glassman, {\em et~al.}, ``A 22nm high performance
+  and low-power cmos technology featuring fully-depleted tri-gate transistors,
+  self-aligned contacts and high density mim capacitors,'' {\em 2012 Symposium
+  on VLSI Technology (VLSIT)}, pp.~131--132, 2012.
+
+\bibitem{sachid2016interlayer}
+A.~B. Sachid and C.~Hu, ``Interlayer cooling for 3-d ics: Thermal graphing and
+  modeling,'' {\em IEEE transactions on electron devices}, vol.~63, no.~1,
+  pp.~220--227, 2016.
+
+\bibitem{moore1965cramming}
+G.~E. Moore, ``Cramming more components onto integrated circuits,'' {\em
+  Electronics}, vol.~38, no.~8, pp.~114--117, 1965.
+
+\bibitem{frank2001device}
+D.~J. Frank, R.~H. Dennard, E.~Nowak, P.~M. Solomon, Y.~Taur, and H.-S.~P.
+  Wong, ``Device scaling limits of si mosfets and their application
+  dependencies,'' {\em Proceedings of the IEEE}, vol.~89, no.~3, pp.~259--288,
+  2001.
+
+\bibitem{choi2001sub}
+Y.-K. Choi, N.~Lindert, P.~Xuan, S.~Tang, D.~Ha, E.~Anderson, T.-J. King,
+  J.~Bokor, and C.~Hu, ``Sub-20 nm cmos finfet technologies,'' {\em 2001 IEEE
+  International Estate Electron Devices Meeting}, pp.~19--1, 2001.
+
+\bibitem{skotnicki2005end}
+T.~Skotnicki, J.~A. Hutchby, T.-J. King, H.-S.~P. Wong, and F.~Boeuf, ``The end
+  of cmos scaling: toward the introduction of new materials and structural
+  changes,'' {\em IEEE Circuits and Devices Magazine}, vol.~21, no.~1,
+  pp.~16--26, 2005.
+
+\bibitem{hu1992sim}
+C.~Hu {\em et~al.}, ``Bsim3v3 manual,'' {\em Department of Electrical
+  Engineering and Computer Sciences, University of California, Berkeley},
+  vol.~1, 1992.
+
+\bibitem{kuhn2012considerations}
+K.~J. Kuhn, ``Considerations for ultimate cmos scaling,'' {\em IEEE
+  Transactions on Electron Devices}, vol.~59, no.~7, pp.~1813--1828, 2012.
+
+\bibitem{natwong2020gaa}
+S.~Natarajan and H.-S.~P. Wong, ``Gate-all-around (gaa) nanosheet fets: A
+  comprehensive review,'' {\em IEEE Access}, vol.~8, pp.~12345--12356, 2020.
+
+\bibitem{landauer1957spatial}
+R.~Landauer, ``Spatial variation of currents and fields due to localized
+  scatterers in metallic conduction,'' {\em IBM Journal of research and
+  development}, vol.~1, no.~3, pp.~223--231, 1957.
+
+\bibitem{datta1997electron}
+S.~Datta, ``Electronic transport in mesoscopic systems,'' {\em Cambridge
+  university press}, 1997.
+
+\bibitem{alam2007comprehensive}
+M.~A. Alam and S.~Mahapatra, ``A comprehensive model for pmos nbti
+  degradation,'' {\em Microelectronics Reliability}, vol.~45, no.~1,
+  pp.~71--81, 2005.
+
+\bibitem{chen2003nbti}
+G.~Chen, M.~Li, D.~Ang, J.~Zheng, and D.~Kwong, ``Nbti degradation of pmosfets
+  with ultrathin sion gate dielectrics,'' {\em IEEE Electron Device Letters},
+  vol.~23, no.~12, pp.~734--736, 2002.
+
+\bibitem{wong2005nanoscale}
+H.-S. Wong, D.~Frank, P.~Solomon, C.~Wann, and J.~Welser, ``Nanoscale cmos,''
+  {\em Proceedings of the IEEE}, vol.~87, no.~4, pp.~537--570, 1999.
+
+\bibitem{ferain2011multigate}
+I.~Ferain, C.~A. Colinge, and J.-P. Colinge, ``Multigate transistors as the
+  future of classical metal-oxide-semiconductor field-effect transistors,''
+  {\em Nature}, vol.~479, no.~7373, pp.~310--316, 2011.
+
+\bibitem{yeo2002cmos}
+Y.-C. Yeo, T.-J. King, and C.~Hu, ``Cmos scaling into the nanometer regime,''
+  {\em Proceedings of the IEEE}, 2002.
+
+\bibitem{takagi1994experimental}
+S.-i. Takagi, A.~Toriumi, M.~Iwase, and H.~Tango, ``Experimental study of
+  carrier transport mechanism in ultrathin si films,'' {\em IEEE Transactions
+  on Electron Devices}, vol.~41, no.~12, pp.~2357--2362, 1994.
+
+\bibitem{khandelwal2012bsim}
+S.~Khandelwal, Y.~Getty, P.~Kushwaha, Y.~S. Chauhan, and C.~Hu, ``Bsim-cmg: A
+  compact model for multi-gate transistors,'' {\em Technical Report}, 2012.
+
+\bibitem{asenov2003simulation}
+A.~Asenov, ``Simulation of statistical variability in nano-cmos transistors
+  using the drift-diffusion and monte carlo approaches,'' {\em IEEE
+  Transactions on Electron Devices}, 2003.
+
+\bibitem{salahuddin2008negative}
+S.~Salahuddin and S.~Datta, ``Use of negative capacitance to provide voltage
+  amplification for low power nanoscale devices,'' {\em Nano letters}, vol.~8,
+  no.~2, pp.~405--410, 2008.
+
+\bibitem{itrs2015}
+C.~ITRS, ``International technology roadmap for semiconductors (itrs) 2.0,''
+  {\em Semiconductor Industry Association}, 2015.
+
+\end{thebibliography}

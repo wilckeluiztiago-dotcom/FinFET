@@ -1,0 +1,120 @@
+\section{Aplicações em GPUs e Computação de Alto Desempenho}
+
+Conforme solicitado pela demanda moderna de computação gráfica e inteligência artificial, o foco principal da aplicação dos FinFETs tem sido em Unidades de Processamento Gráfico (GPUs). As GPUs modernas, como as das séries NVIDIA RTX ou AMD Radeon, contêm dezenas de bilhões de transistores e operam sob regimes térmicos e energéticos estritos.
+
+\subsection{O Papel do FinFET em GPUs}
+As GPUs são processadores massivamente paralelos, contendo milhares de núcleos (CUDA cores ou Stream Processors). Diferente das CPUs, que focam em latência, as GPUs focam em \textit{throughput}. Isso impõe requisitos específicos aos transistores:
+\begin{enumerate}
+    \item \textbf{Eficiência Energética por Operação}: Como há milhares de núcleos ativos simultaneamente, a potência dinâmica ($P_{dyn} = \alpha C V_{DD}^2 f$) deve ser minimizada. O FinFET permite reduzir $V_{DD}$ mantendo a performance, pois tem uma inclinação de sublimiar (SS) abrupta, permitindo ligar e desligar o transistor com menor excursão de voltagem.
+    \item \textbf{Corrente de Fuga ($I_{off}$)}: Com bilhões de transistores, mesmo uma pequena fuga por transistor resultaria em um consumo de energia inaceitável e superaquecimento. O excelente controle eletrostático do FinFET reduz $I_{off}$ em ordens de magnitude comparado ao planar.
+    \item \textbf{Densidade de Área}: A arquitetura vertical do FinFET permite um "pitch" de porta menor, permitindo colocar mais núcleos de computação por milímetro quadrado de silício.
+\end{enumerate}
+
+
+\begin{figure}[H]
+    \centering
+    \begin{circuitikz}[scale=0.8, transform shape]
+        % Inverter 1
+        \draw (0,0) node[nmos, rotate=90] (N1) {}; 
+        \draw (0,3) node[pmos, rotate=90] (P1) {};
+        
+        % Inverter 2
+        \draw (4,0) node[nmos, rotate=90] (N2) {};
+        \draw (4,3) node[pmos, rotate=90] (P2) {};
+        
+        % VDD and GND connections
+        \draw (P1.source) -- ++(0,0.5) node[vcc] {$V_{DD}$};
+        \draw (P2.source) -- ++(0,0.5) node[vcc] {$V_{DD}$};
+        \draw (N1.source) -- ++(0,-0.5) node[ground] {$GND$};
+        \draw (N2.source) -- ++(0,-0.5) node[ground] {$GND$};
+        
+        % Inverter connections (Common Drains)
+        \draw (N1.drain) -- (P1.drain);
+        \draw (N2.drain) -- (P2.drain);
+        
+        % Cross coupling wiring
+        % Gate of Inv2 connected to Drain of Inv1
+        \draw (0,1.5) -- (1.5,1.5) -- (1.5,1.5 |- P2.gate) -- (P2.gate);
+        \draw (1.5,1.5) -- (1.5,1.5 |- N2.gate) -- (N2.gate);
+        
+        % Gate of Inv1 connected to Drain of Inv2
+        \draw (4,1.5) -- (2.5,1.5) -- (2.5,1.5 |- P1.gate) -- (P1.gate);
+        \draw (2.5,1.5) -- (2.5,1.5 |- N1.gate) -- (N1.gate);
+        
+        % Access Transistors
+        \draw (-2,1.5) node[nmos] (A1) {};
+        \draw (6,1.5) node[nmos, xscale=-1] (A2) {};
+        
+        % Connect Access Transistors to Storage Nodes
+        \draw (A1.drain) -- (0,1.5);
+        \draw (A2.drain) -- (4,1.5);
+        
+        % Bit Lines
+        \draw (A1.source) -- ++(-0.5,0) node[left] {BL};
+        \draw (A2.source) -- ++(0.5,0) node[right] {$\overline{BL}$};
+        
+        % Word Line
+        \draw (A1.gate) -- ++(0,1) -- ++(8,0) -- (A2.gate);
+        \node at (2,2.8) {Word Line (WL)};
+        
+        % Labels
+        \node at (0.5, 1.2) {$Q$};
+        \node at (3.5, 1.2) {$\overline{Q}$};
+
+    \end{circuitikz}
+    \caption{Esquemático de uma célula SRAM de 6 Transistores (6T). Em tecnologia FinFET, a tensão de limiar ($V_{th}$) independente da dopagem reduz o mismatch, melhorando a Margem de Ruído Estático (SNM).}
+    \label{fig:sram_6t}
+\end{figure}
+
+Para garantir a estabilidade de leitura sem sacrificar a margem de escrita, designs avançados utilizam células 8T ou técnicas de Write-Assist.
+
+
+\subsection{Case Study: Arquiteturas de GPU Recentes}
+Microarquiteturas recentes fabricadas em processos como 7nm, 5nm e 4nm (baseados em FinFET avançado) demonstram saltos de desempenho impressionantes.
+\begin{itemize}
+    \item \textbf{Densidade de Transistores}: Aumento de $>50\%$ em densidade lógica comparado à geração anterior, permitindo caches L2/L3 maiores diretamente na GPU.
+    \item \textbf{Clock Boost}: A natureza tridimensional melhora a dissipação de calor através do substrato e contatos, permitindo clocks mais altos (acima de 2.5 GHz em boost) antes de atingir o limite térmico (TDP).
+\end{itemize}
+
+\subsection{Impacto na Física de Jogos e Renderização}
+Para o usuário final (como no desenvolvimento de jogos ou renderização 3D), o uso de FinFETs se traduz diretamente em:
+\begin{equation}
+    FPS \propto \text{Core Count} \times \text{Frequency}
+\end{equation}
+Ambos os termos são maximizados pela tecnologia FinFET. 
+\begin{itemize}
+    \item \textbf{Ray Tracing em Tempo Real}: Algoritmos de traçado de raios exigem cálculos de interseção massivos. O alto $I_{on}$ do FinFET permite que as unidades de cálculo lógico (ALUs) executem essas operações complexas rapidamente.
+    \item \textbf{IA e DLSS}: Os núcleos tensores (Tensor Cores) dedicados a operações de matriz para IA beneficiam-se da alta densidade para realizar multiplicações de matrizes $4\times4$ ou $8\times8$ em um único ciclo de clock.
+\end{itemize}
+
+\subsection{Desafios Futuros: O Limite Térmico}
+Apesar das vantagens, o autoaquecimento (Self-Heating Effect - SHE) é mais pronunciado em FinFETs do que em planares, pois a barbatana é cercada por óxido isolante térmico. Isso exige soluções de engenharia térmica avançada no nível do pacote e do sistema de refrigeração da GPU.
+
+\begin{figure}[H]
+    \centering
+    % Placeholder for schematic if needed, or conceptually described
+    \begin{tikzpicture}
+        \node[draw, fill=green!20, minimum width=4cm, minimum height=2cm] (gpu) at (0,0) {\textbf{GPU Core (FinFET)}};
+        \node[draw, fill=gray!30, minimum width=4cm, minimum height=0.5cm] (interposer) at (0,-1.5) {Interposer / Substrato};
+        \draw[->, thick, red] (0,-1) -- (0, -0.2) node[midway, right] {Heat Trapping};
+        \node[align=center] at (5,0) {Alta Densidade de Potência\\$\rightarrow$ Desafio Térmico};
+    \end{tikzpicture}
+    \caption{Diagrama conceitual do desafio térmico em GPUs baseadas em FinFET.}
+\end{figure}
+
+\subsection{Osciladores em Anel (Ring Oscillators) e Métricas de AC}
+A caracterização dinâmica da tecnologia é feita através de osciladores em anel de múltiplos estágios (ex: 101 estágios). O atraso por estágio ($\tau_d$) em tecnologia FinFET é dominado pela capacitância parasita da barbatana (fringe capacitance).
+
+\begin{equation}
+    \tau_d = \frac{C_{load} V_{DD}}{2 I_{eff}}
+\end{equation}
+ONde $I_{eff}$ é a corrente efetiva obtida pela métrica de Oguey:
+\begin{equation}
+    I_{eff} = \frac{I_{DS}(V_{DD}) + I_{DS}(V_{DD}/2)}{2}
+\end{equation}
+A energia consumida por ciclo de comutação é:
+\begin{equation}
+    E_{switch} = C_{load} V_{DD}^2 + I_{leak} V_{DD} \tau_{cycle}
+\end{equation}
+Devido ao $I_{leak}$ reduzido, FinFETs permitem operações em frequências mais baixas com eficiência energética superior a planar, ideal para aplicações IoT.
+

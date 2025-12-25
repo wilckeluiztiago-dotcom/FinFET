@@ -1,0 +1,91 @@
+\section{FinFETs como Qubits de Spin para Computação Quântica}
+
+A tecnologia FinFET, além de dominar a lógica clássica, emergiu recentemente como uma plataforma promissora para a computação quântica de estado sólido baseada em spins (Spin Qubits). Graças ao confinamento estrito e à maturidade industrial do silício (que pode ser isotopicamente purificado para ${}^{28}$Si sem spin nuclear), FinFETs podem isolar elétrons individuais e manipular seus spins coerentemente.
+
+\subsection{Hamiltoniano de Spin-Órbita em Nanocanais}
+O controle do spin do elétron confinado no ponto quântico (formado sob o gate do FinFET) é realizado intermedidade pela Interação Spin-Órbita (SOI). O Hamiltoniano efetivo na banda de condução é dado por:
+
+\begin{equation}
+    H = H_0 + H_{Z} + H_{R} + H_{D}
+\end{equation}
+
+Onde $H_0 = \frac{\mathbf{p}^2}{2m^*} + V(\mathbf{r})$ é a parte orbital. O termo de Zeeman $H_Z$ sob um campo magnético externo $\mathbf{B}$ é:
+\begin{equation}
+    H_Z = \frac{1}{2} g^* \mu_B \mathbf{\sigma} \cdot \mathbf{B}
+\end{equation}
+Onde $\mathbf{\sigma}$ são as matrizes de Pauli e $g^*$ é o fator-g efetivo.
+
+Os termos cruciais para a manipulação elétrica do spin (EDSR - Electric Dipole Spin Resonance) são os acoplamentos de Rashba ($H_R$) e Dresselhaus ($H_D$):
+\begin{align}
+    H_R &= \alpha (\sigma_x k_y - \sigma_y k_x) \quad \text{(Assimetria estrutural do campo elétrico do gate)} \\
+    H_D &= \beta (\sigma_x k_x - \sigma_y k_y) \quad \text{(Assimetria de inversão da rede cristalina)}
+\end{align}
+
+Em FinFETs, o forte campo elétrico transversal $E_z$ induzido pelo gate modula o coeficiente de Rashba $\alpha \propto \langle E_z \rangle$, permitindo ligar/desligar a interação spin-órbita.
+
+\subsection{Dinâmica de Rabi e Equação Mestra de Lindblad}
+Para realizar uma operação lógica quântica (gate de um qubit), aplica-se um campo de micro-ondas oscilante $B_{ac} \cos(\omega t)$. A dinâmica temporal da matriz densidade de spin $\rho(t)$ é governada pela equação mestra de Lindblad, que inclui decoerência:
+
+\begin{equation}
+    \frac{d\rho}{dt} = -\frac{i}{\hbar} [H_{sys} + H_{drive}(t), \rho] + \sum_k \left( L_k \rho L_k^\dagger - \frac{1}{2} \{L_k^\dagger L_k, \rho\} \right)
+\end{equation}
+
+A probabilidade de ocupação do estado excitado $P_{\uparrow}(t)$ exibe oscilações de Rabi:
+\begin{equation}
+    P_{\uparrow}(t) = \frac{\Omega_R^2}{\Omega_R^2 + \delta^2} \sin^2 \left( \frac{\sqrt{\Omega_R^2 + \delta^2}}{2} t \right)
+\end{equation}
+onde $\Omega_R = \frac{g \mu_B B_{ac}}{2\hbar}$ é a frequência de Rabi e $\delta = \omega - \omega_L$ é a dessintonia em relação à frequência de Larmor.
+
+\subsection{Bloqueio de Spin de Pauli em Pontos Quânticos Duplos}
+A leitura do estado do qubit é feita através do mecanismo de Bloqueio de Spin de Pauli (PSB) em um sistema de duplo ponto quântico (DQD) definido ao longo da barbatana. A corrente de tunelamento $I_{DQD}$ é permitida apenas se os spins estiverem em um estado singleto (S), e bloqueada se estiverem em um tripleto (T), devido ao princípio de exclusão.
+A taxa de tunelamento dependente de spin $\Gamma_{ST}$ é modelada por:
+\begin{equation}
+    \Gamma_{S \to S} \propto | \langle S(2,0) | H_T | S(1,1) \rangle |^2
+\end{equation}
+Este fenômeno converte a informação de spin (difícil de medir) em informação de carga/corrente (fácil de medir com eletrometria de RF), sendo a base da leitura de qubits em silício.
+
+\subsection{Desafios Materiais: Purificação Isotópica e Splitting de Vale}
+
+\subsubsection{Purificação Isotópica do Silício-28}
+O silício natural contém 4.7\% do isótopo ${}^{29}$Si, que possui spin nuclear $I=1/2$. A interação hiperfina entre o spin eletrônico do qubit e o banho de spins nucleares causa decoerência rápida ($T_2^* \approx 1 \mu s$).
+Para atingir coerência quântica longa ($T_2^* > 100 \mu s$), essencial para algorítmos de correção de erro (Surface Code), é necessário usar substratos de ${}^{28}$Si enriquecido (spin nuclear zero).
+A evolução da fidelidade do gate $\mathcal{F}$ escala com o tempo de coerência:
+\begin{equation}
+    \mathcal{F} \approx 1 - \frac{\tau_{gate}}{T_2^*}
+\end{equation}
+Com ${}^{28}$Si (800 ppm de ${}^{29}$Si), fidelidades acima de 99.9\% foram demonstradas experimentalmente.
+
+\subsubsection{Valley-Orbit Coupling}
+A banda de condução do silício possui 6 vales degenerados. O confinamento quântico vertical (eixo z) levanta a degenerescência, separando os vales $\Delta_2$ ($\pm z$) dos $\Delta_4$ ($\pm x, \pm y$). No entanto, os dois estados de vale $\Delta_2$ permanecem quase degenerados, separados apenas por uma energia de splitting de vale $E_{VS}$ que depende atomicamente da rugosidade da interface Si/SiO$_2$.
+O estado fundamental do qubit é uma superposição de estados de vale:
+\begin{equation}
+    | \Psi \rangle = \frac{1}{\sqrt{2}} ( | +z \rangle \pm e^{i\phi} | -z \rangle ) \otimes | spin \rangle
+\end{equation}
+Se $E_{VS}$ for comparável à energia de Zeeman $E_Z$, ocorre mistura de spin-vale (spin-valley mixing), reduzindo drasticamente a fidelidade de leitura e o tempo de relaxação $T_1$. Engenharia de deformação (Strain Engineering) em FinFETs é usada para maximizar $E_{VS}$ (> 1 meV) e garantir um qubit de spin puro bem definido.
+
+\section{Física de FinFETs Criogênicos}
+Para operar como hardware de controle para qubits de spin, os FinFETs devem funcionar a temperaturas criogênicas (4K ou até 20 mK), um regime onde a física de semicondutores convencional muda drasticamente.
+
+\subsection{Congelamento de Portadores (Freeze-out)}
+A baixas temperaturas, a energia térmica $k_B T$ torna-se insuficiente para ionizar os dopantes. A concentração de portadores ionizados $N_D^+$ segue a estatística de Fermi-Dirac para níveis de impureza:
+\begin{equation}
+    N_D^+ = \frac{N_D}{1 + g_D \exp \left( \frac{E_F - E_D}{k_B T} \right)}
+\end{equation}
+No silício, isso leva a uma redução drástica na densidade de portadores livres na região de *Source/Drain*, aumentando a resistência em série $R_{sd}$ e degradando a corrente de acionamento ($I_{on}$).
+
+\subsection{Aumento da Mobilidade e Saturação}
+Por outro lado, a mobilidade aumenta significativamente devido à supressão do espalhamento por fônons ($T^{-n}$). No entanto, a temperaturas criogênicas, a mobilidade é limitada pelo espalhamento por rugosidade de interface (sempre presente) e por impurezas ionizadas remanescentes.
+\begin{equation}
+    \frac{1}{\mu_{cryo}} = \frac{1}{\mu_{ph}(T)} + \frac{1}{\mu_{SR}} + \frac{1}{\mu_{imp}}
+\end{equation}
+
+\subsection{Deslocamento da Tensão de Limiar}
+A tensão de limiar $V_{th}$ aumenta linearmente com o resfriamento devido ao aumento da curvatura de banda necessária para atingir a inversão forte (o potencial de Fermi $\phi_F$ aumenta):
+\begin{equation}
+    \Delta V_{th}(T) \approx \frac{E_g(0)}{2q} - \phi_F(300K) + \gamma_{body} \sqrt{2\phi_F}
+\end{equation}
+Este deslocamento ($\approx 0.2V$ de 300K a 4K) deve ser compensado no projeto do *workfunction* do metal do gate para circuitos de controle quântico (Cryo-CMOS).
+
+\section{Conclusão do Capítulo}
+A transição de FinFETs clássicos para quânticos exige não apenas miniaturização, mas um controle sem precedentes sobre a pureza material e as interfaces atômicas. No entanto, a compatibilidade com a infraestrutura CMOS existente (VLSI) posiciona o FinFET como o candidato mais forte para escalar computadores quânticos de milhões de qubits.
+

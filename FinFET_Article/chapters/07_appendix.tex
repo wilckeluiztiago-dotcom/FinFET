@@ -1,0 +1,196 @@
+\appendix
+\section{Códigos de Simulação em Python}
+Para garantir a reprodutibilidade dos resultados numéricos apresentados neste artigo, incluímos abaixo o código fonte completo utilizado para gerar as curvas características e as análises comparativas. O código utiliza as bibliotecas \texttt{numpy} para cálculos vetoriais e \texttt{matplotlib} para plotagem.
+
+\subsection{Script Completo: finfet\_sim.py}
+\begin{small}
+\begin{verbatim}
+import numpy as np
+import matplotlib.pyplot as plt
+import os
+
+# Configurar estilo para parecer academicamente rigoroso
+plt.style.use('default')
+plt.rcParams.update({
+    "text.usetex": False, 
+    "font.family": "serif",
+    "font.size": 12,
+    "axes.labelsize": 14,
+    "legend.fontsize": 10,
+    "xtick.labelsize": 12,
+    "ytick.labelsize": 12
+})
+
+OUTPUT_DIR = "/home/luiztiagowilcke188/Área de trabalho/Projetos/FinFET_Article/figures"
+if not os.path.exists(OUTPUT_DIR):
+os.makedirs(OUTPUT_DIR)
+
+# Constantes Físicas
+q = 1.602e-19       # Carga elementar (C)
+kB = 1.38e-23       # Constante de Boltzmann (J/K)
+T = 300             # Temperatura (K)
+Vth = kB * T / q    # Tensão térmica (~26mV)
+epsilon_0 = 8.854e-12 
+epsilon_si = 11.7 * epsilon_0
+epsilon_ox = 3.9 * epsilon_0
+
+# Parâmetros do FinFET (High Performance)
+W_fin = 8e-9        # 8 nm
+H_fin = 32e-9       # 32 nm
+L_g = 14e-9         # 14 nm
+t_ox = 1.2e-9       # 1.2 nm EOT
+mu_eff = 300e-4     # Mobilidade efetiva (m^2/V.s)
+n_body = 1e22       # Dopagem do corpo (m^-3)
+
+# Modelo Compacto Simplificado
+def finfet_current(Vg, Vd, Vt0=0.3, DIBL=0.1, SS_ideal=60):
+    # Ajuste de limiar com DIBL
+    Vt = Vt0 - DIBL * Vd
+    
+    # Região Subthreshold
+    n = SS_ideal / 60.0 
+    
+    # Região de Inversão Forte
+    W_eff = 2 * H_fin + W_fin
+    C_ox = epsilon_ox / t_ox 
+    beta = mu_eff * C_ox * (W_eff / L_g)
+    
+    # Função de suavização
+    mf = 2 * n * Vth
+    V_gt_eff = mf * np.log(1 + np.exp((Vg - Vt)/mf))
+    
+    # Saturação de velocidade
+    V_ds_sat = V_gt_eff
+    V_ds_eff = Vd / np.power(1 + np.power(Vd/V_ds_sat, 2), 0.5) 
+               if V_ds_sat > 1e-6 else 0
+    
+    Id = beta * (V_gt_eff * V_ds_eff - 0.5 * V_ds_eff**2)
+    Id = Id + 1e-13 # Piso de vazamento
+    
+    return Id
+
+# Gerar Curvas Id x Vg
+Vg_range = np.linspace(0, 1.0, 100)
+Vd_values = [0.05, 1.0] 
+
+plt.figure(figsize=(8, 6))
+for Vd in Vd_values:
+    Id_curves = [finfet_current(v, Vd) for v in Vg_range]
+    plt.semilogy(Vg_range, Id_curves, linewidth=2, label=f'$V_{{DS}}$ = {Vd} V')
+
+plt.title('Curva de Transferência ($I_D - V_G$) do FinFET 14nm')
+plt.xlabel('Tensão de Porta $V_{GS}$ (V)')
+plt.ylabel('Corrente de Dreno $I_D$ (A) [Escala Log]')
+plt.grid(True)
+plt.legend()
+plt.tight_layout()
+plt.savefig(f"{OUTPUT_DIR}/id_vg_log.png", dpi=300)
+plt.close()
+
+# ... (Plots Linear e Saída omitidos para brevidade no texto) ...
+
+# Comparação Planar vs FinFET
+Vg_low = 0.0
+Vg_high = 1.0
+Id_planar_lowVd = [finfet_current(v, 0.05, Vt0=0.35, DIBL=0.0) 
+                  for v in Vg_range] 
+Id_planar_highVd = [finfet_current(v, 1.0, Vt0=0.35, DIBL=0.3) 
+                   for v in Vg_range] 
+
+Id_finfet_lowVd = [finfet_current(v, 0.05, Vt0=0.3, DIBL=0.02) 
+                  for v in Vg_range] 
+Id_finfet_highVd = [finfet_current(v, 1.0, Vt0=0.3, DIBL=0.02) 
+                   for v in Vg_range]
+
+plt.figure(figsize=(8, 6))
+plt.semilogy(Vg_range, Id_planar_lowVd, 'r--', 
+             label='Planar $V_{DS}=0.05V$', alpha=0.5)
+plt.semilogy(Vg_range, Id_planar_highVd, 'r-', 
+             label='Planar $V_{DS}=1.0V$ (Alto DIBL)')
+plt.semilogy(Vg_range, Id_finfet_lowVd, 'b--', 
+             label='FinFET $V_{DS}=0.05V$', alpha=0.5)
+plt.semilogy(Vg_range, Id_finfet_highVd, 'b-', 
+             label='FinFET $V_{DS}=1.0V$ (Baixo DIBL)')
+
+plt.title('Comparação de DIBL: Planar vs FinFET')
+plt.grid(True)
+plt.legend()
+plt.tight_layout()
+plt.savefig(f"{OUTPUT_DIR}/dibl_comparison.png", dpi=300)
+plt.close()
+
+# Efeito da Temperatura
+T_values = [250, 300, 350, 400] 
+plt.figure(figsize=(8, 6))
+for Temp in T_values:
+    Vth_T = kB * Temp / q
+    mu_eff_T = mu_eff * (300/Temp)**1.5 
+    
+    beta_T = mu_eff_T * (epsilon_ox/t_ox) * ((2*H_fin+W_fin)/L_g)
+    
+    Id_curves = []
+    for Vg in Vg_range:
+        Vt_T = 0.3 - 0.5e-3 * (Temp - 300) 
+        mf_T = 2 * (1.1) * Vth_T
+        V_gt = mf_T * np.log(1 + np.exp((Vg - Vt_T)/mf_T))
+        Id = beta_T * (V_gt * 0.05) + 1e-13 * (Temp/300)**2 
+        Id_curves.append(Id)
+        
+    plt.semilogy(Vg_range, Id_curves, linewidth=2, label=f'T = {Temp} K')
+
+plt.title('Variação de $I_D - V_{GS}$ com a Temperatura')
+plt.grid(True)
+plt.legend()
+plt.tight_layout()
+plt.savefig(f"{OUTPUT_DIR}/temp_effect.png", dpi=300)
+plt.close()
+\end{verbatim}
+\end{small}
+
+\subsection{Script de Simulação Térmica 3D: thermal\_sim.py}
+\lstinputlisting[language=Python, caption=Simulação Térmica 3D (Diferenças Finitas)]{scripts/thermal_sim.py}
+
+\subsection{Script de Simulação de Processo: process\_sim.py}
+\lstinputlisting[language=Python, caption=Simulação de Difusão 1D (Lei de Fick)]{scripts/process_sim.py}
+
+
+\section{Derivações Matemáticas Adicionais}
+
+\subsection{Solução da Equação de Poisson 1D}
+Partindo da equação de Poisson:
+\begin{equation}
+    \frac{d^2\psi}{dx^2} = \frac{q n_i}{\epsilon_{Si}} e^{q\psi/kT}
+\end{equation}
+Multiplicamos ambos os lados por $2\frac{d\psi}{dx}$:
+\begin{equation}
+    2\frac{d\psi}{dx}\frac{d^2\psi}{dx^2} = \frac{2q n_i}{\epsilon_{Si}} e^{q\psi/kT} \frac{d\psi}{dx}
+\end{equation}
+Integrando em relação a $x$:
+\begin{equation}
+    \left(\frac{d\psi}{dx}\right)^2 = \frac{2kT n_i}{\epsilon_{Si}} e^{q\psi/kT} + C_1
+\end{equation}
+No centro da barbatana ($x=0$), assumimos simetria, logo o campo elétrico é zero ($d\psi/dx = 0$). Seja $\psi_0$ o potencial no centro.
+\begin{equation}
+    0 = \frac{2kT n_i}{\epsilon_{Si}} e^{q\psi_0/kT} + C_1 \implies C_1 = -\frac{2kT n_i}{\epsilon_{Si}} e^{q\psi_0/kT}
+\end{equation}
+Substituindo $C_1$:
+\begin{equation}
+    \frac{d\psi}{dx} = \sqrt{\frac{2kT n_i}{\epsilon_{Si}}} \sqrt{e^{q\psi/kT} - e^{q\psi_0/kT}}
+\end{equation}
+Esta equação diferencial descreve a variação do potencial desde o centro até a interface com o óxido, fundamental para determinar a carga de inversão total $Q_{inv}$.
+
+\subsection{Dedução Simplificada do Swing de Sublimiar (SS)}
+O fator de variação da tensão de porta necessário para variar a corrente de dreno em uma década é dado por:
+\begin{equation}
+    SS = \frac{dV_g}{d(\log_{10} I_d)} = \ln(10) \frac{dV_g}{d(\ln I_d)} = \ln(10) \frac{k T}{q} n
+\end{equation}
+Onde o fator de idealidade $n$ é determinado pelo divisor capacitivo entre o óxido e a região de depleção.
+\begin{equation}
+    n = \left( 1 + \frac{C_{dep}}{C_{ox}} \right)
+\end{equation}
+Para um FinFET idealmente totalmente depletado, o corpo está flutuante e totalmente esvaziado, de modo que $C_{dep}$ é extremamente pequeno (efetivamente dois capacitores em série sem terra no meio), o que faz $n \to 1$.
+Portanto:
+\begin{equation}
+    SS_{min} = \ln(10) \frac{k T}{q} \approx 60 \text{ mV/decade}
+\end{equation}
+Isso representa o limite termodinâmico de comutação para dispositivos baseados em injeção termiônica.

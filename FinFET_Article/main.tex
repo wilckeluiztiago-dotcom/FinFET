@@ -1,0 +1,116 @@
+\documentclass[12pt,a4paper,twoside]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{mathpazo} % Palatino font - mais legível e elegante
+\usepackage{setspace} % Para ajuste de espaçamento
+\onehalfspacing % Espaçamento 1.5 para melhor leitura
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{circuits.ee.IEC}
+\usepackage{pgfplots}
+\usepackage{bookmark}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{physics} % For physics notation (bra-ket, partials, etc.)
+\usepackage{siunitx} % For SI units
+\usepackage[american]{circuitikz} % For circuit diagrams
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+
+\pgfplotsset{compat=1.18}
+
+% Page layout
+\geometry{
+    left=2.5cm,
+    right=2.5cm,
+    top=3cm,
+    bottom=3cm
+}
+
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{FinFET: Física e Aplicações}
+\fancyhead[R]{Luiz Tiago Wilcke}
+\fancyfoot[C]{\thepage}
+
+% Title formats
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+
+% Meta data
+\title{\textbf{\LARGE Análise Física Avançada de Transistores FinFET: \\ Modelagem Quântica, Efeitos de Canal Curto e Aplicações em Escala Nanométrica}}
+\author{\Large Luiz Tiago Wilcke}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este artigo apresenta uma revisão exaustiva e uma análise física detalhada dos transistores de efeito de campo de barbatana (FinFETs), focando em sua operação em escalas nanométricas. Discutimos a física do dispositivo, incluindo efeitos quânticos de confinamento, eletrostática 3D governada pela equação de Poisson-Boltzmann e os mecanismos de supressão dos efeitos de canal curto (SCE). Apresentamos simulações numéricas extensivas das curvas características $I_D-V_G$ e $I_D-V_D$, derivadas de modelos compactos e correções quânticas. Além disso, exploramos aplicações em circuitos digitais de alto desempenho, como células SRAM, e as perspectivas futuras para arquiteturas Gate-All-Around (GAA). O trabalho é fundamentado em uma extensa revisão bibliográfica e resultados numéricos rigorosos.
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
+
+\input{chapters/01_introduction}
+\input{chapters/02_physics}
+\input{chapters/03_model_numerical}
+\input{chapters/04_reliability}
+\input{chapters/04_applications}
+\input{chapters/06_fabrication}
+\input{chapters/08_negf_formalism}
+\input{chapters/09_analytical_model}
+\input{chapters/11_thermal_physics}
+\input{chapters/12_process_physics}
+\input{chapters/13_wigner_formalism}
+\input{chapters/14_variability_stochastic}
+\input{chapters/15_quantum_computing}
+\input{chapters/10_future_trends}
+\input{chapters/05_conclusion}
+\input{chapters/07_appendix}
+
+\nocite{*}
+
+
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,38 @@
+\section{Variabilidade Estocástica Avançada e Equações Diferenciais Estocásticas}
+
+A variabilidade em dispositivos nanométricos não pode mais ser tratada apenas com estatística descritiva (média e desvio padrão). A natureza discreta da matéria exige uma modelagem baseada em Equações Diferenciais Estocásticas (SDEs) e processos de Wiener.
+
+\subsection{Modelagem de Rugosidade de Borda de Linha (LER) com SDEs}
+A variação da largura da barbatana $W(x)$ ao longo do canal devido à LER pode ser modelada como um processo de Ornstein-Uhlenbeck, que descreve um movimento Browniano com reversão à média. A evolução espacial da largura $W(x)$ é dada pela SDE de Langevin:
+
+\begin{equation}
+    dW(x) = -\frac{1}{\Lambda} (W(x) - W_0) dx + \sigma \sqrt{\frac{2}{\Lambda}} d\mathcal{B}(x)
+\end{equation}
+
+Onde:
+\begin{itemize}
+    \item $\Lambda$ é o comprimento de correlação da rugosidade.
+    \item $W_0$ é a largura média nominal.
+    \item $\sigma$ é o desvio padrão da amplitude da rugosidade (RMS).
+    \item $\mathcal{B}(x)$ é um processo de Wiener (movimento Browniano) padrão, onde $\langle d\mathcal{B}(x) \rangle = 0$ e $\langle d\mathcal{B}(x)^2 \rangle = dx$.
+\end{itemize}
+
+A função de autocorrelação $R(x)$ resultante deste processo é exponencial, condizente com dados experimentais de microscopia eletrônica (CD-SEM):
+\begin{equation}
+    R(x) = \langle (W(x') - W_0)(W(x'+x) - W_0) \rangle = \sigma^2 e^{-|x|/\Lambda}
+\end{equation}
+
+\subsection{Flutuação de Função Trabalho (WKF) por Grãos Metálicos}
+O metal do gate (TiN) é policristalino, composto por grãos com diferentes orientações cristalinas e, portanto, diferentes funções trabalho ($4.4$ eV vs $4.6$ eV). A função trabalho local $\Phi_M(\vec{r})$ pode ser modelada como um Campo Aleatório de Markov (Markov Random Field - MRF) sobre a superfície do gate.
+A probabilidade de um grão ter orientação $k$ é dada por $P_k$. O potencial de superfície torna-se uma variável aleatória espacialmente correlacionada:
+\begin{equation}
+    \Phi_M(y,z) = \sum_i \Phi_i \mathbb{I}_{Gi}(y,z)
+\end{equation}
+onde $\mathbb{I}_{Gi}$ é a função indicadora do grão $i$ (Voronoi tesselation).
+
+\subsection{Impacto na Corrente de Dreno: Expansão de Itô}
+A corrente de dreno $I_D$ torna-se um funcional estocástico das flutuações geométricas. Usando o Lema de Itô, podemos expandir a variação da corrente $\Delta I_D$ em termos das variações dos parâmetros:
+\begin{equation}
+    dI_D = \sum_j \frac{\partial I_D}{\partial P_j} dP_j + \frac{1}{2} \sum_{j,k} \frac{\partial^2 I_D}{\partial P_j \partial P_k} dP_j dP_k
+\end{equation}
+A sensibilidade $\frac{\partial I_D}{\partial P_j}$ é obtida através de simulações TCAD acopladas ou métodos de adjuntos, permitindo a extração dos componentes principais da variabilidade (PCA).

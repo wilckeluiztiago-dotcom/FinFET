@@ -1,0 +1,118 @@
+\section{Formalismo da Função de Green Fora do Equilíbrio (NEGF)}
+
+\subsection{Discretização do Hamiltoniano (Método de Diferenças Finitas)}
+Para modelar o transporte quântico, discretizamos o dispositivo em uma malha de pontos $N_x \times N_y \times N_z$. A equação de Schrödinger independente do tempo é:
+\begin{equation}
+    H \Psi = E \Psi
+\end{equation}
+onde $H$ é o operador Hamiltoniano. Em uma aproximação de massa efetiva, o Hamiltoniano discretizado pode ser representado como uma matriz tridiagonal por blocos:
+\begin{equation}
+    H = \begin{bmatrix}
+    \alpha_1 & \beta_{1,2} & 0 & \dots \\
+    \beta_{2,1} & \alpha_2 & \beta_{2,3} & \dots \\
+    0 & \beta_{3,2} & \alpha_3 & \dots \\
+    \vdots & \vdots & \vdots & \ddots
+    \end{bmatrix}
+\end{equation}
+Os termos diagonais $\alpha_n$ incluem o potencial eletrostático $U_n$ e a energia cinética on-site:
+\begin{equation}
+    \alpha_n = 2t_x + 2t_y + 2t_z + U_n
+\end{equation}
+e os termos fora da diagonal $\beta$ representam o acoplamento (hopping) entre sítios vizinhos:
+\begin{equation}
+    t_x = -\frac{\hbar^2}{2m^* a^2}
+\end{equation}
+
+\subsection{Funções de Autoenergia ($\Sigma_S, \Sigma_D$)}
+Como o dispositivo é um sistema aberto conectado a reservatórios infinitos (Fonte e Dreno), introduzimos as Funções de Autoenergia (Self-Energy) $\Sigma$ para representar o acoplamento com os contatos semi-infinitos. Isso transforma o problema de autovalor infinito em um problema finito não-Hermitiano:
+\begin{equation}
+    \Sigma_S = \tau_S g_S \tau_S^\dagger
+\end{equation}
+onde $g_S$ é a função de Green da superfície do contato da fonte.
+
+\subsection{A Função de Green Retardada ($G^R$)}
+A função de Green retardada do dispositivo, que descreve a resposta do sistema a uma excitação, é dada por:
+\begin{equation}
+    G^R(E) = [E I - H - \Sigma_S(E) - \Sigma_D(E) - \Sigma_{scatt}(E)]^{-1}
+\end{equation}
+Aqui, o termo $\Sigma_{scatt}$ captura interações inelásticas (como fônons), sendo crucial para modelar a dissipação de energia. A inversão dessa matriz gigante é o passo computacionalmente mais custoso ($\mathcal{O}(N^3)$), exigindo algoritmos recursivos (RGF).
+
+\subsection{Densidade Espectral e Transporte}
+A densidade local de estados (LDOS) em qualquer ponto da barbatana é extraída da parte imaginária da diagonal da função de Green:
+\begin{equation}
+    D(r, E) = -\frac{1}{\pi} \text{Im}[G^R(r,r,E)]
+\end{equation}
+Para calcular a corrente, definimos as funções de alargamento (broadening functions) $\Gamma$:
+\begin{equation}
+    \Gamma_{S,D}(E) = i [\Sigma_{S,D}(E) - \Sigma_{S,D}^\dagger(E)]
+\end{equation}
+A transmissão quântica total através do FinFET é obtida pela fórmula do traço de Fisher-Lee:
+\begin{equation}
+    T(E) = \text{Trace}[\Gamma_S G^R \Gamma_D G^A]
+\end{equation}
+onde $G^A = (G^R)^\dagger$ é a função de Green avançada. Finalmente, a corrente terminal é a integral da transmissão ponderada pela diferença das funções de Fermi:
+\begin{equation}
+    I_D = \frac{2q}{h} \int_{-\infty}^{\infty} T(E) [f_S(E) - f_D(E)] dE
+\end{equation}
+Esta equação captura todos os efeitos quânticos, incluindo tunelamento direto, reflexão quântica e interferência.
+
+\subsection{Carga Eletrônica Fora do Equilíbrio}
+A densidade de elétrons $n(r)$ é calculada integrando a função de correlação eletrônica $G^n$ (G-lesser):
+\begin{equation}
+    G^n(E) = G^R (\Sigma_S^{in} + \Sigma_D^{in}) G^A
+\end{equation}
+onde $\Sigma^{in}$ descreve a injeção de elétrons dos reservatórios:
+\begin{equation}
+    \Sigma_S^{in}(E) = \Gamma_S(E) f_S(E)
+\end{equation}
+Assim:
+\begin{equation}
+    n(r) = -2i \int \frac{dE}{2\pi} G^n(r,r,E)
+\end{equation}
+Esta densidade de carga $n(r)$ é então inserida de volta na equação de Poisson, formando um ciclo autoconsistente Schrödinger-Poisson (ou NEGF-Poisson).
+
+
+\subsection{Acoplamento Spin-Órbita (SOC)}
+Em dimensões nanométricas, o acoplamento spin-órbita torna-se relevante, especialmente para dispositivos baseados em materiais III-V ou SiGe. O Hamiltoniano deve ser expandido para incluir o espaço de spin ($2 \times 2$):
+\begin{equation}
+    H_{SOC} = H_0 \otimes I_2 + H_{Rashba} + H_{Dresselhaus}
+\end{equation}
+O termo de Rashba, decorrente da assimetria estrutural do poço quântico (campo elétrico transversal $E_z$ na barbatana), é dado por:
+\begin{equation}
+    H_{Rashba} = \alpha (k_y \sigma_x - k_x \sigma_y)
+\end{equation}
+onde $\alpha$ é o parâmetro de Rashba e $\sigma_{x,y}$ são as matrizes de Pauli. Na base discretizada, isso introduz termos de acoplamento entre spin-up e spin-down nos elementos fora da diagonal da matriz Hamiltoniana, duplicando o tamanho do problema numérico.
+
+\subsection{Espalhamento Inelástico: Aproximação de Born Autoconsistente (SCBA)}
+Para incluir efeitos dissipativos como espalhamento elétron-fônon, adicionamos a autoenergia de espalhamento $\Sigma_{scatt}$. Na aproximação de Born autoconsistente, $\Sigma_{scatt}$ depende da própria função de Green, exigindo um loop iterativo interno.
+
+Para fônons acústicos (aproximação elástica), a autoenergia é local e dada por:
+\begin{equation}
+    \Sigma_{ac}(r, E) = D_{ac}^2 \frac{k_B T}{\rho v_s^2} \int \frac{d\vec{q}}{(2\pi)^3} G^R(r, r, E)
+\end{equation}
+Para fônons ópticos (inelásticos, energia $\hbar\omega_{op}$), a autoenergia acopla elétrons em energias diferentes:
+\begin{equation}
+    \Sigma_{op}^{<}(E) = \sum_{\vec{q}} |M_{\vec{q}}|^2 \left[ (N_q + 1) G^{<}(E + \hbar\omega_{op}) + N_q G^{<}(E - \hbar\omega_{op}) \right]
+\end{equation}
+onde $N_q$ é o número de ocupação de Bose-Einstein dos fônons. A corrente total passa a ser conservada apenas quando essas interações são tratadas autoconsistentemente, garantindo que a soma das correntes nos terminais seja zero ($I_S + I_D = 0$).
+
+\subsection{Algoritmo Autoconsistente Schrödinger-Poisson}
+A simulação completa envolve resolver iterativamente as equações de transporte e eletrostática até a convergência:
+
+\begin{enumerate}
+    \item \textbf{Inicialização}: Chute inicial para o potencial eletrostático $U(r)$.
+    \item \textbf{Loop de Poisson}:
+    \begin{enumerate}
+        \item Construir Hamiltoniano $H[U]$.
+        \item Calcular Autoenergias de Contato $\Sigma_S, \Sigma_D$.
+        \item \textbf{Loop de NEGF}:
+        \begin{enumerate}
+            \item Calcular Função de Green $G^R(E) = [EI - H - \Sigma]^{-1}$.
+            \item Calcular Densidade de Carga $n(r)$ integrando sobre a energia.
+            \item Atualizar Potencial $U_{new}$ resolvendo Poisson $\nabla^2 U = -\frac{q}{\epsilon}(p - n + N_D - N_A)$.
+        \end{enumerate}
+    \end{enumerate}
+    \item \textbf{Convergência}: Repetir até que $|U_{new} - U_{old}| < \delta$.
+    \item \textbf{Pós-Processamento}: Calcular Correntes $I_D$, Transmitância $T(E)$ e subbandas.
+\end{enumerate}
+Este ciclo deve ser executado para cada ponto de polarização ($V_{GS}, V_{DS}$), tornando a simulação de curvas I-V extremamente intensiva computacionalmente.

@@ -1,0 +1,512 @@
+\section{Física do Dispositivo e Modelagem Matemática}
+
+A operação de um FinFET escala nanométrica não pode ser descrita adequadamente pelas equações clássicas de deriva-difusão usadas para dispositivos de canal longo. É necessário considerar a eletrostática tridimensional e os efeitos da mecânica quântica devido ao confinamento dos portadores de carga na fina camada de silício ($W_{fin} < 10$ nm).
+
+\subsection{Analogia com BJT e Terminologia}
+Embora o FinFET seja um dispositivo de efeito de campo (unipolar), para fins didáticos, pode-se traçar um paralelo com o Transistor Bipolar de Junção (BJT):
+\begin{itemize}
+    \item \textbf{Fonte (Source)} $\leftrightarrow$ \textbf{Emissor}: Região rica em elétrons que "emite" portadores para o canal.
+    \item \textbf{Dreno (Drain)} $\leftrightarrow$ \textbf{Coletor}: Região que "coleta" os elétrons que atravessaram o canal.
+    \item \textbf{Porta (Gate)} $\leftrightarrow$ \textbf{Base}: Terminal de controle que modula a barreira de potencial, permitindo ou bloqueando o fluxo.
+\end{itemize}
+Diferente do BJT, onde a corrente de base é finita, no FinFET ideal a corrente de porta é nula (isolada por óxido).
+
+\subsection{Estrutura Típica e Confinamento Quântico}
+A característica definidora do FinFET é a estrutura tridimensional da "barbatana" (Fin). A Figura \ref{fig:finfet_3d} ilustra a geometria típica, onde o controle eletrostático é exercido por três lados.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x={(0.866cm,-0.5cm)}, y={(0.866cm,0.5cm)}, z={(0cm,1cm)}, scale=1.3]
+        % CORES PADRÃO
+        \definecolor{silicon}{RGB}{200,200,200}
+        \definecolor{oxide}{RGB}{230,230,250}
+        \definecolor{gate}{RGB}{255,100,100}
+        
+        % SUBSTRATO (Caixa Base)
+        \fill[gray!40] (0,0,-1) -- (5,0,-1) -- (5,4,-1) -- (0,4,-1) -- cycle;
+        \node[gray] at (0.5, 3.5, -1) {Substrato ($Si_{sub}$)};
+
+        % BARBATANA (FIN) - Longa tira de silício
+        \fill[silicon] (0, 1.8, 0) -- (5, 1.8, 0) -- (5, 2.2, 0) -- (0, 2.2, 0) -- cycle; % Topo
+        \fill[silicon!80] (5, 1.8, 0) -- (5, 1.8, 1.5) -- (5, 2.2, 1.5) -- (5, 2.2, 0) -- cycle; % Face frontal
+        \fill[silicon!60] (0, 2.2, 0) -- (5, 2.2, 0) -- (5, 2.2, 1.5) -- (0, 2.2, 1.5) -- cycle; % Lado direito visible
+        
+        % FONTE (S) - Bloco Grande na Esquerda
+        \fill[silicon!90] (0, 1.0, 0) -- (1.5, 1.0, 0) -- (1.5, 3.0, 0) -- (0, 3.0, 0) -- cycle; % Base
+        \fill[silicon!90] (0, 1.0, 0) -- (0, 1.0, 2) -- (0, 3.0, 2) -- (0, 3.0, 0) -- cycle; % Esquerda
+        \fill[silicon!90] (0, 3.0, 0) -- (1.5, 3.0, 0) -- (1.5, 3.0, 2) -- (0, 3.0, 2) -- cycle; % Topo
+        \fill[silicon!90] (1.5, 1.0, 0) -- (1.5, 3.0, 0) -- (1.5, 3.0, 2) -- (1.5, 1.0, 2) -- cycle; % Frente
+        \node[rotate=0] at (0.8, 2.0, 2.2) {\textbf{Fonte (S)}};
+        
+        % DRENO (D) - Bloco Grande na Direita
+        \fill[silicon!90] (3.5, 1.0, 0) -- (5.0, 1.0, 0) -- (5.0, 3.0, 0) -- (3.5, 3.0, 0) -- cycle;
+        \fill[silicon!90] (3.5, 3.0, 0) -- (5.0, 3.0, 0) -- (5.0, 3.0, 2) -- (3.5, 3.0, 2) -- cycle;
+        \fill[silicon!90] (3.5, 1.0, 0) -- (3.5, 3.0, 0) -- (3.5, 3.0, 2) -- (3.5, 1.0, 2) -- cycle;
+        \node at (4.2, 2.0, 2.2) {\textbf{Dreno (D)}};
+
+        % PORTA (GATE) - O "U" invertido que cruza a barbatana
+        % Desenhando sobre a barbatana no meio (entre x=2 e x=3)
+        
+        % Parte de trás da porta (visivel parcialmente)
+        \fill[gate!80] (2.0, 0.5, 0) -- (3.0, 0.5, 0) -- (3.0, 1.8, 0) -- (2.0, 1.8, 0) -- cycle;
+
+        % Topo da porta (sobrepondo a barbatana)
+        \fill[gate] (2.0, 0.5, 1.6) -- (3.0, 0.5, 1.6) -- (3.0, 3.5, 1.6) -- (2.0, 3.5, 1.6) -- cycle; % Topo real da estrutura gate
+        % Nota: Simplificação geométrica para visualização "clean"
+        
+        \fill[gate, opacity=0.9] (2.0, 0.5, 0) -- (2.0, 3.5, 0) -- (2.0, 3.5, 2.5) -- (2.0, 0.5, 2.5) -- cycle; % Face lateral
+        \fill[gate, opacity=0.9] (3.0, 0.5, 0) -- (3.0, 3.5, 0) -- (3.0, 3.5, 2.5) -- (3.0, 0.5, 2.5) -- cycle;
+        \fill[gate!60] (2.0, 3.5, 0) -- (3.0, 3.5, 0) -- (3.0, 3.5, 2.5) -- (2.0, 3.5, 2.5) -- cycle; % Topo superior
+
+        \node[white] at (2.5, 2.0, 2.6) {\textbf{Porta (Gate)}};
+        \draw[<-] (2.5, 1.5, 1.6) -- (2.5, 0, 3) node[below] {$V_{GS}$};
+
+    \end{tikzpicture}
+    \caption{Representação 3D canônica de um FinFET. A corrente flui da Fonte para o Dreno através da barbatana de silício (centro), controlada pela Porta (vermelho) que a envolve por três lados, maximizando o controle eletrostático.}
+    \label{fig:finfet_3d}
+\end{figure}
+
+\subsubsection{Física Quântica: Subbandas e Densidade de Estados}
+Devido às dimensões nanométricas ($W_{fin} < 10$nm), o confinamento quântico na direção da largura da barbatana quantiza os níveis de energia permitidos. O FinFET comporta-se como um \textit{Fio Quântico} (Quantum Wire).
+
+As energias das subbandas ($E_n$) podem ser aproximadas pelo modelo da \textbf{Partícula na Caixa}:
+
+\begin{equation}
+    E_n \approx \frac{\hbar^2 \pi^2 n^2}{2 m^* W_{fin}^2} \quad (n=1, 2, 3...)
+\end{equation}
+
+Isso altera fundamentalmente a Densidade de Estados (DOS). Enquanto num MOSFET planar (2D) a DOS é constante, no FinFET (1D) ela apresenta singularidades de Van Hove:
+
+\begin{equation}
+    D_{1D}(E) = \frac{1}{\pi \hbar} \sqrt{\frac{2m^*}{E - E_n}}
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.0]
+        % Poço de Potencial
+        \draw[thick] (0,0) -- (0,4);
+        \draw[thick] (4,0) -- (4,4);
+        \draw[thick] (0,0) -- (4,0);
+        \node[below] at (2,0) {Largura da Barbatana ($W_{fin}$)};
+        
+        % Níveis de Energia
+        \draw[blue, thick] (0.2, 0.5) -- (3.8, 0.5) node[right] {$n=1$};
+        \draw[blue, thick] (0.2, 2.0) -- (3.8, 2.0) node[right] {$n=2$};
+        \draw[blue, thick] (0.2, 3.8) -- (3.8, 3.8) node[right] {$n=3$};
+        
+        % Funções de Onda (Esquemático)
+        \draw[red, domain=0:4, samples=50] plot (\x, {0.5 + 0.4*sin(\x*180/4)});
+        \draw[red, domain=0:4, samples=50] plot (\x, {2.0 + 0.4*sin(\x*180/2)});
+        \draw[red, domain=0:4, samples=50] plot (\x, {3.8 + 0.4*sin(\x*180*3/4)});
+        
+        \node[red] at (2, 2.8) {$|\psi(y)|^2$};
+        
+        % Seta de Confinamento
+        \draw[<->, dashed] (0, 4.2) -- (4, 4.2) node[midway, above] {Confinamento Forte};
+    \end{tikzpicture}
+    \caption{Quantização dos níveis de energia dentro da barbatana. Os elétrons não podem assumir qualquer energia, apenas valores discretos ($E_1, E_2...$), modificando a tensão de limiar ($V_{th}$).}
+    \label{fig:quantum_well}
+\end{figure}
+
+\subsection{Equação de Poisson 3D}:
+O potencial eletrostático $\psi(x,y,z)$ no corpo da barbatana é governado pela equação de Poisson 3D:
+\begin{equation}
+    \nabla^2 \psi(x,y,z) = -\frac{\rho(x,y,z)}{\epsilon_{Si}} = -\frac{q}{\epsilon_{Si}} [p(x,y,z) - n(x,y,z) + N_D^+ - N_A^-]
+    \label{eq:poisson}
+\end{equation}
+onde $\epsilon_{Si}$ é a permissividade elétrica do silício, $q$ é a carga elementar, $n$ e $p$ são as densidades de elétrons e lacunas, e $N_D^+, N_A^-$ são as densidades de dopantes ionizados.
+
+Para um FinFET de porta dupla (DG-MOSFET) ideal, assumindo que barbatana é levemente dopada (corpo quase intrínseco), a densidade de carga é dominada pelos portadores móveis (elétrons em um nMOSFET). A equação se simplifica na região subthreshold, onde a carga de inversão é pequena, para a solução da equação de Laplace. No entanto, em inversão forte, a densidade de elétrons segue a estatística de Fermi-Dirac (ou Boltzmann para simplificação):
+\begin{equation}
+    n(x,y,z) = n_i e^{q(\psi(x,y,z) - \phi_F) / k_B T}
+\end{equation}
+
+A solução analítica da equação de Poisson 1D na direção da largura da barbatana (eixo $x$), assumindo simetria, leva a uma relação para o potencial no centro do canal $\psi_c$:
+\begin{equation}
+    \frac{d^2 \psi}{dx^2} = \frac{q n_i}{\epsilon_{Si}} e^{q\psi / k_B T}
+\end{equation}
+A integração desta equação resulta em uma distribuição cossenoide para o potencial dentro da barbatana no regime abaixo do limiar.
+
+\subsection{Confinamento Quântico}
+Quando a largura da barbatana $W_{fin}$ torna-se comparável ao comprimento de onda de De Broglie dos elétrons (~5-10 nm), o confinamento quântico na direção $x$ divide as bandas de energia contínuas em subbandas discretas. A equação de Schrödinger independente do tempo para a função de onda do envelope $\Psi_j(x)$ na j-ésima subbanda é:
+\begin{equation}
+    -\frac{\hbar^2}{2m_x^*} \frac{d^2 \Psi_j(x)}{dx^2} + V(x) \Psi_j(x) = E_j \Psi_j(x)
+    \label{eq:schrodinger}
+\end{equation}
+onde $m_x^*$ é a massa efetiva na direção de confinamento, $V(x)$ é o poço de potencial formado pelas barreiras de óxido ($Si/SiO_2$) e $E_j$ são os níveis de energia quantizados.
+
+A densidade de elétrons 3D clássica deve ser substituída pela soma sobre as subbandas ocupadas:
+\begin{equation}
+    n_{QM}(x) = \sum_j |\Psi_j(x)|^2 N_{2D} \ln \left( 1 + e^{(E_F - E_j)/k_B T} \right)
+\end{equation}
+Isso leva a uma distribuição de carga que é zero na interface $Si/SiO_2$ e tem um pico deslocado para o centro da barbatana (centroide de carga inversa), aumentando a "Espessura Efetiva de Óxido" elétrica ($EOT_{elec}$).
+
+\subsection{Desenho esquemático de Elétrons Confinados}
+A Figura \ref{fig:electron_confinement} ilustra a diferença entre a distribuição de carga clássica e quântica.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=8cm, height=6cm,
+            xlabel={Posição na Barbatana ($x$)},
+            ylabel={Densidade de Elétrons $n(x)$},
+            xmin=-5, xmax=5,
+            ymin=0, ymax=1.2,
+            xtick={-5, 0, 5},
+            xticklabels={$-W_{fin}/2$, $0$, $W_{fin}/2$},
+            ytick={\empty},
+            axis lines=left,
+            legend pos=north east
+        ]
+            % Classe
+            \addplot[domain=-5:5, samples=100, dashed, thick, blue] {exp(0.1*x^2)}; 
+            \addlegendentry{Clássico (pico na interface)}
+            
+            % Quantico (aproximacao sen^2)
+            \addplot[domain=-5:5, samples=100, thick, red] {cos(deg(x*3.14/10))^2 * 1.1};
+            \addlegendentry{Quântico (pico no centro)}
+            
+            % Paredes de potencial
+            \draw[thick, black] (axis cs:-5,0) -- (axis cs:-5,1.2);
+            \draw[thick, black] (axis cs:5,0) -- (axis cs:5,1.2);
+            \node at (axis cs:-5.5, 0.6) {Ox};
+            \node at (axis cs:5.5, 0.6) {Ox};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Distribuição da densidade de elétrons ao longo da largura da barbatana. O modelo clássico prevê acumulação máxima nas interfaces, enquanto o modelo quântico mostra um perfil centrado devido à função de onda ser zero nas barreiras de potencial infinito.}
+    \label{fig:electron_confinement}
+\end{figure}
+
+\subsection{Visualização da Camada de Inversão e Densidade Eletrônica}
+A distribuição espacial dos elétrons dentro da barbatana não é uniforme. Devido ao potencial eletrostático das portas laterais e de topo, formam-se canais de condução (camadas de inversão) nas interfaces. No entanto, a mecânica quântica "empurra" esses elétrons ligeiramente para longe da superfície (repulsão da função de onda), criando um perfil de densidade volumétrica complexo.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.5]
+        % Cross section of Fin
+        \draw[thick, fill=gray!10] (0,0) rectangle (2,4);
+        \node at (1, -0.3) {Substrato (Si)};
+        
+        % Oxide
+        \fill[blue!20, opacity=0.5] (-0.2,0) rectangle (0,4); % Left Ox
+        \fill[blue!20, opacity=0.5] (2,0) rectangle (2.2,4); % Right Ox
+        \fill[blue!20, opacity=0.5] (-0.2,4) rectangle (2.2,4.2); % Top Ox
+        \draw[thick] (-0.2,0) -- (-0.2,4.2) -- (2.2,4.2) -- (2.2,0);
+        
+        % Gate
+        \fill[red!20, opacity=0.3] (-0.5, -0.5) rectangle (-0.2, 4.5); % Left Gate
+        \fill[red!20, opacity=0.3] (2.2, -0.5) rectangle (2.5, 4.5); % Right Gate
+        \fill[red!20, opacity=0.3] (-0.5, 4.2) rectangle (2.5, 4.5); % Top Gate
+        
+        % Electrons (represented as clouds/dots)
+        % Inversion layers near walls but slightly detached (Quantum effect)
+        \foreach \y in {0.2, 0.4, ..., 3.8} {
+            % Left channel
+            \shade[inner color=blue!80, outer color=blue!10] (0.3, \y) circle (0.15);
+            \node[circle, fill=blue, inner sep=0.5pt, opacity=0.8] at (0.3+rand*0.05, \y+rand*0.05) {-};
+            
+            % Right channel
+            \shade[inner color=blue!80, outer color=blue!10] (1.7, \y) circle (0.15);
+            \node[circle, fill=blue, inner sep=0.5pt, opacity=0.8] at (1.7+rand*0.05, \y+rand*0.05) {-};
+        }
+        % Top channel interaction
+        \foreach \x in {0.4, 0.6, ..., 1.6} {
+             \shade[inner color=blue!80, outer color=blue!10] (\x, 3.7) circle (0.15);
+             \node[circle, fill=blue, inner sep=0.5pt, opacity=0.8] at (\x+rand*0.05, 3.7+rand*0.05) {-};
+        }
+
+        \draw[->, thick] (-1, 2) -- (-0.2, 2) node[midway, above] {$V_{GS}$};
+        \draw[->, thick] (3, 2) -- (2.2, 2) node[midway, above] {$V_{GS}$};
+        
+        \node[align=center] at (1, 2) {Depletion\\Region};
+    \end{tikzpicture}
+    \caption{Representação esquemática da seção transversal da barbatana (Fin). As "nuvens" azuis representam a densidade de probabilidade de presença dos elétrons ($|\Psi|^2$). Note que o pico de densidade não ocorre exatamente na interface óxido-silício, mas sim deslocado para dentro devido ao confinamento quântico (Dark Space).}
+    \label{fig:electron_clouds}
+\end{figure}
+
+\subsection{Transporte Balístico e Formalismo de Landauer}
+À medida que o comprimento do canal $L_g$ diminui para dimensões comparáveis ao livre caminho médio ($L_g \approx \lambda_{mfp}$), o transporte de elétrons deixa de ser difusivo e aproxima-se do regime balístico. Neste regime, a condutância é quantizada e descrita pelo formalismo de Landauer-Büttiker.
+
+A corrente drenada total $I_{DS}$ é dada pela soma das contribuições de cada subbanda de energia $j$:
+\begin{equation}
+    I_{DS} = \frac{2q}{h} \sum_j \int_{E_j}^{\infty} T_j(E) [f(E - E_{FS}) - f(E - E_{FD})] dE
+\end{equation}
+onde:
+\begin{itemize}
+    \item $h$ é a constante de Planck.
+    \item $T_j(E)$ é a probabilidade de transmissão para a subbanda $j$ na energia $E$. No limite puramente balístico, $T_j(E) \approx 1$ para $E > E_{max}^{barrier}$.
+    \item $f(E)$ é a função de distribuição de Fermi-Dirac da fonte ($S$) e dreno ($D$).
+\end{itemize}
+
+O "Injection Velocity" ($v_{inj}$) na fonte, um parâmetro crítico para a performance, é limitado termicamente na ausência de espalhamento:
+\begin{equation}
+    v_{inj} = \sqrt{\frac{2 k_B T}{\pi m^*}} \frac{\mathcal{F}_{1/2}(\eta)}{\mathcal{F}_{0}(\eta)}
+\end{equation}
+onde $\mathcal{F}$ são as integrais de Fermi-Dirac completas de ordem $k$. 
+
+Para incluir efeitos de espalhamento (quase-balístico), introduz-se um coeficiente de reflexão $r$:
+\begin{equation}
+    I_{DS} = I_{ballistic} \times \frac{1 - r}{1 + r}
+\end{equation}
+Isso demonstra que, mesmo em nanotecnologia extrema, a resistência dos contatos e o espalhamento residual na barbatana reduzem a corrente abaixo do limite quântico ideal.
+
+\subsection{Mecanismo de Injeção e Coleta de Elétrons (Analogia Emissor-Coletor)}
+Para elucidar o funcionamento físico, podemos traçar uma analogia com transistores bipolares, onde a \textbf{Fonte (Source)} atua como o \textbf{Emissor} de elétrons, o \textbf{Dreno (Drain)} como o \textbf{Coletor}, e a \textbf{Porta (Gate)} controla a barreira de potencial (Base).
+
+A Figura \ref{fig:electron_flow} detalha o fluxo de elétrons atravessando o canal da barbatana sob o controle da porta.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \begin{tikzpicture}[scale=0.85, circuit ee IEC]
+            % Definindo estilo do eletron clássico
+            \tikzset{
+                electron/.style={
+                    circle, 
+                    draw=blue!80, 
+                    fill=blue!20, 
+                    inner sep=0pt, 
+                    minimum size=5mm,
+                    font=\scriptsize\bfseries
+                }
+            }
+        
+            % Source Block
+            \fill[gray!20] (0,0) rectangle (2,3);
+            \node[rotate=90] at (1,1.5) {\footnotesize \textbf{Fonte (Emissor)}};
+            \node at (1,0.3) {\tiny $n^+$ Region};
+            
+            % Drain Block
+            \fill[gray!20] (6,0) rectangle (8,3);
+            \node[rotate=90] at (7,1.5) {\footnotesize \textbf{Dreno (Coletor)}};
+            \node at (7,0.3) {\tiny $n^+$ Region};
+            
+            % Channel (Fin)
+            \shade[left color=blue!5, right color=blue!15] (2,0.5) rectangle (6,2.5);
+            \draw (2,0.5) -- (6,0.5);
+            \draw (2,2.5) -- (6,2.5);
+            
+            % Gate Control Field (Red Arrows)
+            \foreach \x in {2.5, 3.0, ..., 5.5} {
+                \draw[->, red!70, thick] (\x, 2.8) -- (\x, 2.5);
+                \draw[->, red!70, thick] (\x, 0.2) -- (\x, 0.5);
+            }
+            \node[red] at (4, 3.1) {\small Campo da Porta ($E_{gate}$)};
+            
+            % CLASSIC ELECTRONS FLOW
+            % Electron 1
+            \node[electron] (e1) at (2.5, 1.5) {-};
+            \draw[->, thick, blue] (e1.east) -- (3.2, 1.5) node[midway, above=-2pt] {\tiny $\vec{v}$};
+            
+            % Electron 2
+            \node[electron] (e2) at (4.0, 1.5) {-};
+            \draw[->, thick, blue] (e2.east) -- (4.7, 1.5);
+            
+            % Electron 3
+            \node[electron] (e3) at (5.5, 1.5) {-};
+            \draw[->, thick, blue] (e3.east) -- (6.2, 1.5);
+
+            % Circuit Connection Lines
+            \draw[thick] (1, -0.5) -- (1, 0); % Source Pin
+            \draw[thick] (7, -0.5) -- (7, 0); % Drain Pin
+            \draw[thick] (4, -0.5) -- (4, 0.5) node[midway, fill=white] {\tiny Isolante}; % Gate Pin abstract
+            
+            % MOSFET SYMBOL CLEANER
+            \node[draw, thick, fill=white, minimum width=2cm, minimum height=2cm] at (4, -2.5) {};
+            \node at (4, -1.3) {\scriptsize Representação de Circuito};
+            \draw (4, -2.5) node[nmos, scale=2] (MQ) {};
+            \node[left] at (MQ.G) {$G$};
+            \node[right] at (MQ.D) {$D$};
+            \node[right] at (MQ.S) {$S$};
+            
+            % Connecting dashed lines
+            \draw[dashed, gray] (1, -0.5) -- (MQ.S);
+            \draw[dashed, gray] (7, -0.5) -- (MQ.D);
+            \draw[dashed, gray] (4, -0.5) -- (MQ.G);
+
+        \end{tikzpicture}
+    \end{minipage}%
+    \hfill % Garante espaçamento entre as minipages
+    \begin{minipage}{0.48\textwidth}
+        \scriptsize
+        \textbf{Cálculo de Velocidade de Deriva:}
+        A velocidade média dos elétrons ($\bar{v}$) no canal é dada por:
+        \begin{equation}
+           v_d = \mu_n \mathcal{E}_{long} = \mu_n \frac{V_{DS}}{L}
+        \end{equation}
+        Contudo, em nanoconductores, a velocidade satura ($v_{sat}$) rapidamente.
+        
+        \vspace{0.2cm}
+        \textbf{Exemplo Prático:}
+        \begin{itemize}
+            \item Mobilidade $\mu_n = 300 \, cm^2/V\cdot s$
+            \item Campo $\mathcal{E} = 5 \times 10^4 \, V/cm$
+        \end{itemize}
+        
+        \begin{align*}
+            v_{classic} &= 300 \cdot (5 \times 10^4) = 1.5 \times 10^7 \, cm/s \\
+            v_{sat} &\approx 1.0 \times 10^7 \, cm/s \, (\text{no Silício})
+        \end{align*}
+        
+        \textbf{Conclusão:} O elétron atinge a velocidade limite térmica, comportando-se como uma partícula relativística efetiva onde $E \neq \frac{1}{2}mv^2$ simples.
+    \end{minipage}
+    \caption{Visualização clássica do fluxo de elétrons (partículas azuis) sendo aceleradas pelo campo dreno-fonte, mas moduladas pelo campo transversal da porta. O cálculo ilustra a saturação de velocidade, um fenômeno crítico em dispositivos curtos.}
+    \label{fig:electron_flow}
+\end{figure}
+
+
+\subsection{Comportamento Microscópico: Espalhamento vs. Balístico}
+Em escala atômica, o elétron não viaja em linha reta perfeita. Ele sofre colisões (espalhamento) com vibrações da rede (fônons) e impurezas.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.0]
+        % Eixos Principais
+        \draw[thick, ->] (0,0) -- (10,0) node[right] {$x$ (Posição no Canal)};
+        \draw[thick, ->] (0,-1) -- (0,5) node[above] {Energa/Espaço};
+        
+        % --- REGIME DIFUSIVO (SUPERIOR) ---
+        \node[anchor=west] at (0.2, 4.5) {\footnotesize \textbf{A. Regime Difusivo Clássico} (Muitas Colisões)};
+        \draw[gray, dashed] (0, 3) -- (10, 3); % Linha base
+        
+        % Tracejado Random Walk
+        \draw[gray, thick, ->] (0.5, 3) -- (1.5, 3.8) -- (2.5, 2.5) -- (3.5, 3.5) -- (4.5, 2.8) -- (6, 3.2) node[above right] {\tiny Trajetória Errática};
+        \fill[red] (1.5, 3.8) circle(0.08);
+        \fill[red] (2.5, 2.5) circle(0.08);
+        \fill[red] (3.5, 3.5) circle(0.08);
+        \fill[red] (4.5, 2.8) circle(0.08);
+        
+        % Equation Box for Diffusive
+        \node[draw, fill=gray!10, rounded corners] at (8, 3.5) {
+            \scriptsize $\mu = \frac{q \tau_{scat}}{m^*}$
+        };
+
+        % --- REGIME BALÍSTICO (INFERIOR) ---
+        \node[anchor=west] at (0.2, 1.5) {\footnotesize \textbf{B. Regime Balístico FinFET} (Voo Direto)};
+        
+        % Trajetória Direta
+        \draw[blue, ultra thick, ->] (0.5, 0.5) -- (9.5, 0.5);
+        \node[blue, above] at (5, 0.5) {\textbf{Aceleração Contínua ($\vec{E}_{long}$)}};
+        
+        % Particle
+        \node[circle, shade, ball color=blue, minimum size=0.6cm] (e_ball) at (1, 0.5) {\bf -};
+        
+        % Calculation Box separated
+        \node[draw, fill=yellow!10, thick, rounded corners, align=left] at (5, -1.8) {
+            \small \textbf{Parâmetros Críticos:}\\
+            \footnotesize $\lambda_{mfp} \approx 10$ nm (Livre Cam. Médio)\\
+            \footnotesize $L_{gate} \approx 14$ nm\\
+            \footnotesize $\therefore$ Prob. Espalhamento $P_{scat} \approx 1 - e^{-L/\lambda} \approx 0.7$\\
+            \footnotesize Mesmo com $L \approx \lambda$, o transporte é quase-balístico.
+        };
+    \end{tikzpicture}
+    \vspace{1.5cm} % Espaço extra para a caixa de cálculo não bater no caption
+    \caption{Comparação visual do transporte eletrônico. (A) No silício massivo, o elétron colide constantemente. (B) No FinFET nanométrico, o elétron atravessa o canal como um projétil, governado pela física balística.}
+    \label{fig:scattering}
+\end{figure}
+
+\subsection{Tunelamento Quântico e Paisagem de Energia 3D}
+À medida que $L_g$ encolhe para menos de 10nm, a barreira de potencial entre a Fonte e o Dreno torna-se estreita o suficiente para permitir o Tunelamento Direto Fonte-Dreno (Source-to-Drain Tunneling - SDT). Isso degrada o controle da porta.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x={(0.866cm,-0.5cm)}, y={(0.866cm,0.5cm)}, z={(0cm,1cm)}, scale=1.5]
+        % Coordinates
+        \coordinate (O) at (0,0,0);
+        
+        % Energy Barrier Surface (Gaussian-like)
+        % Manual curve representing the potential barrier (Gaussian-like hill)
+        % Avoid 'plot function' to prevent PGF math errors
+        \draw[thick, blue, fill=blue, fill opacity=0.1] 
+            (0, 1, 2) .. controls (1, 1, 2) and (1.5, 1, 4) .. (2, 1, 4) % Up slope
+            .. controls (2.5, 1, 4) and (3, 1, 2) .. (4, 1, 2)      % Down slope
+            -- (4, 0, 2) -- (0, 0, 2) -- cycle; % Close bottom for fill
+        
+        % Manual drawing for better control of the "Hill"
+        \fill[gray!20, opacity=0.8] (0,0,0) -- (4,0,0) -- (4,2,0) -- (0,2,0) -- cycle; % Base plane
+        
+        % Potential Barrier visual
+        \draw[thick, dashed] (0,1,0) -- (4,1,0); 
+        \node[below] at (0,1,0) {Posição Canal ($x$)};
+        
+        % Manual curve drawing to avoid PGF math errors with variables
+        \draw[thick, blue] (0, 1, 2) .. controls (1.5, 1, 2) and (1.5, 1, 4) .. (2, 1, 4) .. controls (2.5, 1, 4) and (2.5, 1, 2) .. (4, 1, 2);
+        \node[blue, right] at (2,1,4.2) {$E_{barreira}(V_{GS})$};
+        
+        % Electron Wavefunction Tunneling
+        \draw[red, thick, ->] (0.5, 1, 1.5) -- (1.5, 1, 2.5);
+        \node[red, above] at (1, 1, 2.5) {$e^-$ (Térmico/Deriva)};
+        
+        % Tunneling Path (Through the hill)
+        \draw[red, thick, dashed, ->] (1.2, 1, 1.2) -- (2.8, 1, 1.2);
+        \node[red, below] at (2, 1, 1.0) {\textbf{Tunelamento (SDT)}};
+        \node at (2, 1, 0.5) {$T_{WKB} \sim e^{-L_g \sqrt{m^* \Phi_B}}$};
+
+        % Gate Influence
+        \draw[ultra thick, green!60!black, ->] (2, 2, 4) -- (2, 1.2, 4);
+        \node[green!60!black, above] at (2, 2, 4) {$V_{GS}$ (Abaixa a Barreira)};
+
+    \end{tikzpicture}
+    \caption{Representação 3D da barreira de potencial no canal. O tunelamento (seta tracejada) ocorre "através" da barreira de energia, ignorando a altura do pico controlado pela porta. Esse é um efeito puramente quântico que limita a miniaturização.}
+    \label{fig:tunneling_3d}
+\end{figure}
+
+A corrente de tunelamento pode ser estimada pela aproximação WKB (Wentzel-Kramers-Brillouin):
+\begin{equation}
+    I_{tunnel} \propto \exp \left( - \frac{4 \sqrt{2m^*} \phi_b^{3/2}}{3 \hbar q \mathcal{E}} \right)
+\end{equation}
+onde $\phi_b$ é a altura da barreira e $\mathcal{E}$ é o campo elétrico longitudinal.
+
+
+\subsection{Modelagem da Capacitância de Porta}
+A capacitância total da porta em um FinFET (com porta tripla) é a soma das componentes laterais e do topo, mais as capacitâncias parasitas de franja (fringe capacitance):
+
+\begin{equation}
+    C_{GG} = \underbrace{2 C_{ox} H_{fin} L_g}_{\text{Laterais}} + \underbrace{C_{ox} W_{fin} L_g}_{\text{Topo}} + 2 C_{if} L_g + 2 C_{of} H_{fin}
+\end{equation}
+onde $C_{if}$ e $C_{of}$ são capacitâncias de franja interna e externa, vitais para determinar a velocidade de comutação $CV/I$.
+
+\subsection{Efeitos de Canal Curto (SCE)}
+A imunidade aos SCE é quantificada pelo comprimento natural de escala $\lambda$. Para um FinFET DG:
+\begin{equation}
+    \lambda = \sqrt{\frac{\epsilon_{Si}}{2\epsilon_{ox}} t_{si} t_{ox}}
+\end{equation}
+Para evitar SCE, o comprimento do canal $L_g$ deve ser pelo menos $1.5 \times$ a $2 \times$ maior que $\lambda$. Dispositivos com $L_g < \lambda$ sofrem severa degradação da inclinação de sublimiar (SS) e DIBL.
+
+\begin{equation}
+    SS = \ln(10) \frac{k_B T}{q} \left( 1 + \frac{C_{dep}}{C_{ox}} \right)
+\end{equation}
+No FinFET totalmente depletado, o termo de capacitância de depleção ($C_{dep}$) é muito pequeno, permitindo que $SS$ se aproxime do limite teórico ideal de 60 mV/dec à temperatura ambiente.
+
+\subsection{Dependência da Temperatura e Dispersão de Fonôns}
+A operação dos FinFETs em altas temperaturas é um fator crítico, especialmente em ambientes de computação de alta performance (HPC) onde os chips operam frequentemente acima de $350$ K. A temperatura afeta dois parâmetros principais:
+
+\begin{enumerate}
+    \item \textbf{Tensão de Limiar ($V_{th}$)}:
+    A tensão de limiar tende a diminuir com o aumento da temperatura, o que aumenta a corrente de fuga $I_{off}$.
+    \begin{equation}
+        \frac{dV_{th}}{dT} \approx -1 \text{ a } -2 \text{ mV/K}
+    \end{equation}
+    Isso ocorre devido ao aumento da concentração intrínseca de portadores $n_i(T)$:
+    \begin{equation}
+        n_i(T) \propto T^{3/2} e^{-E_g / 2k_B T}
+    \end{equation}
+
+    \item \textbf{Mobilidade ($\mu$)}:
+    A mobilidade dos portadores diminui com a temperatura devido ao aumento do espalhamento (scattering) por fonôns acústicos e ópticos na rede cristalina.
+    \begin{equation}
+        \mu(T) = \mu(300K) \left(\frac{T}{300}\right)^{-\alpha}
+    \end{equation}
+    onde $\alpha$ varia entre 1.5 e 2.0 para silício.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/temp_effect.png}
+    \caption{Simulação do efeito da temperatura nas curvas de transferência $I_D-V_G$. Note o aumento da corrente de sublimiar (fuga) e a leve redução da corrente no estado ligado ($V_{GS}=1.0V$) devido à degradação da mobilidade.}
+    \label{fig:temp_effect}
+\end{figure}

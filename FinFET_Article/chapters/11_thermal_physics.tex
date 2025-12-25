@@ -1,0 +1,53 @@
+\section{Física Térmica em Nanoescala e Equação de Boltzmann para Fônons}
+
+O gerenciamento térmico em FinFETs é um desafio multipofísico formidável. O confinamento geométrico da barbatana, cercada por óxido (isolante térmico), impede a dissipação eficiente de calor gerado pelo autoaquecimento (Joule Heating). Nesta seção, abandonamos a aproximação de temperatura constante e resolvemos a equação de transporte de energia.
+
+\subsection{Equação de Difusão de Calor 3D}
+No regime macroscópico, a distribuição de temperatura $T(\vec{r}, t)$ obedece à equação diferencial parcial parabólica de difusão de calor (Lei de Fourier):
+
+\begin{equation}
+    \rho C_p \frac{\partial T(\vec{r}, t)}{\partial t} = \nabla \cdot [\kappa(\vec{r}, T) \nabla T(\vec{r}, t)] + H(\vec{r}, t)
+\end{equation}
+
+Onde:
+\begin{itemize}
+    \item $\rho$ é a densidade do material ($kg/m^3$).
+    \item $C_p$ é o calor específico ($J/kg\cdot K$).
+    \item $\kappa$ é a condutividade térmica ($W/m\cdot K$), que em nanoestruturas é um tensor anisotrópico $\bar{\kappa}$.
+    \item $H(\vec{r}, t)$ é a taxa de geração de calor volumétrica ($W/m^3$), dada pelo produto escalar campo-corrente: $H = \vec{J} \cdot \vec{E}$.
+\end{itemize}
+
+Para um FinFET em estado estacionário ($\partial/\partial t = 0$), a equação reduz-se à equação de Poisson térmica:
+\begin{equation}
+    \nabla \cdot (\kappa \nabla T) = - \vec{J} \cdot \vec{E}
+\end{equation}
+Em coordenadas cartesianas 3D, expandindo o operador divergente para um meio isotrópico por partes:
+\begin{equation}
+    \frac{\partial}{\partial x} \left( \kappa \frac{\partial T}{\partial x} \right) + \frac{\partial}{\partial y} \left( \kappa \frac{\partial T}{\partial y} \right) + \frac{\partial}{\partial z} \left( \kappa \frac{\partial T}{\partial z} \right) = -H(x,y,z)
+\end{equation}
+
+\subsection{Condições de Contorno}
+Para resolver a Eq. de Poisson térmica, aplicamos condições de contorno de von Neumann (fluxo) e Dirichlet (temperatura fixa):
+\begin{align}
+    \kappa \frac{\partial T}{\partial n} \bigg|_{interface} &= \frac{T - T_{amb}}{R_{th,boundary}} \quad \text{(Lei de Resfriamento de Newton)} \\
+    T(x,y,z = \text{sink}) &= 300 K \quad \text{(Dissipador no Substrato)}
+\end{align}
+
+\subsection{Transporte de Fônons: Além de Fourier}
+Quando as dimensões do dispositivo ($L \sim 14$ nm) tornam-se comparáveis ao caminho livre médio dos fônons ($\lambda_{ph} \sim 300$ nm em Si a 300K), a difusão de calor clássica (Fourier) falha, prevendo condutividades muito maiores que as reais. O transporte deve ser tratado como um gás de partículas (fônons) usando a Equação de Transporte de Boltzmann (BTE) para a função de distribuição de fônons $f_{\mu}(\vec{r}, \vec{q}, t)$:
+
+\begin{equation}
+    \frac{\partial f_{\mu}}{\partial t} + \vec{v}_{g,\mu} \cdot \nabla_{\vec{r}} f_{\mu} = \left( \frac{\partial f_{\mu}}{\partial t} \right)_{scatt}
+\end{equation}
+Onde $\mu$ é o índice de polarização (acústico longitudinal/transversal) e $\vec{v}_g$ é a velocidade de grupo $\nabla_{\vec{q}} \omega$.
+O termo de espalhamento no lado direito é geralmente tratado na Aproximação do Tempo de Relaxação (RTA):
+\begin{equation}
+    \left( \frac{\partial f}{\partial t} \right)_{scatt} \approx - \frac{f_{\mu} - f_{0}(T)}{\tau_{\mu}(\vec{q}, T)}
+\end{equation}
+onde $\tau_{\mu}$ engloba processos de espalhamento Umklapp, contorno e impurezas.
+
+A densidade de fluxo de calor $\vec{Q}$ é obtida integrando sobre todos os modos de fônons na zona de Brillouin:
+\begin{equation}
+    \vec{Q} = \sum_{\mu} \int_{BZ} \hbar \omega_{\mu}(\vec{q}) \vec{v}_{g,\mu}(\vec{q}) f_{\mu}(\vec{r}, \vec{q}) \frac{d^3 q}{(2\pi)^3}
+\end{equation}
+Esta formulação captura efeitos balísticos térmicos, onde a condutividade térmica efetiva cai drasticamente com a espessura da barbatana ($\kappa_{eff} \propto W_{fin}$), exacerbando o autoaquecimento em nós tecnológicos avançados.

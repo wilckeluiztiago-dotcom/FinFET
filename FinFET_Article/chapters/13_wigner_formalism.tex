@@ -1,0 +1,48 @@
+\section{Formalismo de Wigner: Uma Abordagem do Espaço de Fase}
+
+Enquanto o formalismo NEGF fornece uma descrição rigorosa do transporte quântico no domínio da energia, a função de distribuição de Wigner $f_W(x, k)$ oferece uma intuição física única ao representar o estado quântico em um espaço de fase análogo ao clássico.
+
+\subsection{A Transformada de Wigner}
+A função de Wigner é definida como a transformada de Fourier da matriz densidade $\rho(x + y, x - y)$ em relação à coordenada de diferença $y$:
+\begin{equation}
+    f_W(x, k) = \frac{1}{2\pi} \int_{-\infty}^{\infty} dy \ e^{-iky} \rho \left( x + \frac{y}{2}, x - \frac{y}{2} \right)
+\end{equation}
+Para um estado puro $\psi(x)$, isso se traduz em:
+\begin{equation}
+    f_W(x, k) = \frac{1}{2\pi} \int_{-\infty}^{\infty} dy \ e^{-iky} \psi^* \left( x - \frac{y}{2} \right) \psi \left( x + \frac{y}{2} \right)
+\end{equation}
+
+Uma propriedade fundamental é que a integração sobre o momento recupera a densidade de carga clássica:
+\begin{equation}
+    n(x) = \int_{-\infty}^{\infty} dk \ f_W(x, k)
+\end{equation}
+E a integração sobre a posição recupera a densidade de momento.
+
+\subsection{A Equação de Transporte de Wigner (WTE)}
+A evolução temporal da função de Wigner obedece à equação de transporte quântico, que pode ser derivada da equação de von Neumann para a matriz densidade. Para um potencial $V(x)$:
+\begin{equation}
+    \frac{\partial f_W}{\partial t} + \frac{\hbar k}{m^*} \frac{\partial f_W}{\partial x} + \frac{1}{\hbar} \Theta[V] f_W = 0
+\end{equation}
+O termo $\Theta[V]$ é o operador de potencial não-local, definido como:
+\begin{equation}
+    \Theta[V] f_W(x, k) = \frac{1}{2\pi} \int dk' \ V_W(x, k - k') f_W(x, k')
+\end{equation}
+onde o kernel do potencial $V_W$ é:
+\begin{equation}
+    V_W(x, q) = \int dy \ e^{-iqy} \left[ V \left( x + \frac{y}{2} \right) - V \left( x - \frac{y}{2} \right) \right]
+\end{equation}
+
+\subsection{Expansão de Taylor e o Limite Clássico}
+Para potenciais que variam suavemente, o termo não-local pode ser expandido em série de Taylor. O primeiro termo da expansão recupera a força clássica:
+\begin{equation}
+    \frac{1}{\hbar} \Theta[V] f_W \approx - \frac{\partial V}{\partial x} \frac{\partial f_W}{\partial (\hbar k)} + \mathcal{O}(\hbar^2)
+\end{equation}
+Isso demonstra que a WTE se reduz à Equação de Boltzmann livre de colisão (Vlasov) no limite clássico ($\hbar \to 0$). As correções de ordem superior ($\hbar^2$) capturam efeitos de tunelamento e interferência quântica, cruciais em FinFETs de canal curto (< 10 nm).
+
+\subsection{Discretização Numérica em Malha de Espaço de Fase}
+Para simulação numérica, o espaço de fase $(x, k)$ é discretizado em uma malha retangular. O termo de deriva (drift) $\frac{\hbar k}{m^*} \frac{\partial f_W}{\partial x}$ é geralmente tratado com esquemas de upwinding de alta ordem para estabilidade. O termo de potencial é uma convolução em $k$, que pode ser resolvida eficientemente usando FFT (Fast Fourier Transform) em cada fatia espacial.
+A condição de contorno nos contatos (Fonte/Dreno) assume uma distribuição de equilíbrio deslocada pelo nível de Fermi local:
+\begin{equation}
+    f_W(x_{contact}, k) \Big|_{v_k > 0} = f_{FD}(E(k) - \mu_S)
+\end{equation}
+Esta abordagem permite a simulação direta de efeitos transientes em altas frequências (THz), onde o NEGF (assumindo estado estacionário) seria inadequado.

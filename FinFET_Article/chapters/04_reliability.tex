@@ -1,0 +1,55 @@
+\section{Confiabilidade e Física da Variabilidade}
+
+A confiabilidade em nanodispositivos não é apenas uma questão de "falha vs. funcionamento", mas uma evolução dinâmica dos parâmetros elétricos. Em FinFETs, a estocástica intrínseca da matéria (variabilidade) e os mecanismos de desgaste (envelhecimento) estão interligados.
+
+\subsection{Bias Temperature Instability (BTI): O Modelo Reação-Difusão}
+O BTI é caracterizado pelo aumento do valor absoluto da tensão de limiar $|V_{th}|$ e degradação da mobilidade. A física fundamental é descrita pelo modelo de Reação-Difusão (R-D), que governa a geração de estados de interface $N_{it}$.
+
+A dinâmica de quebra das ligações Si-H na interface é dada pela equação diferencial de taxa:
+\begin{equation}
+    \frac{dN_{it}}{dt} = k_f [N_0 - N_{it}(t)] - k_r N_{it}(t) N_H(0,t)
+\end{equation}
+onde $k_f$ e $k_r$ são as taxas de reação direta (quebra) e reversa (recuperação), $N_0$ é a densidade total de ligações Si-H disponíveis, e $N_H(0,t)$ é a concentração de hidrogênio na interface.
+
+Assumindo que o processo é limitado pela difusão do hidrogênio liberado através do óxido, acoplamos a equação de difusão:
+\begin{equation}
+    \frac{\partial N_H(x,t)}{\partial t} = D_H \frac{\partial^2 N_H(x,t)}{\partial x^2}
+\end{equation}
+A solução assintótica para o regime limitado por difusão prevê uma degradação temporal na forma de lei de potência:
+\begin{equation}
+    \Delta V_{th}(t) \approx \frac{q}{C_{ox}} \left( \frac{k_f N_0}{k_r} \right)^{1/2} (D_H t)^{1/4}
+\end{equation}
+Para FinFETs com contatos de Nitreto, o hidrogênio pode ficar "preso", alterando o expoente para $n \approx 1/6$.
+
+\subsection{Variabilidade Estatística Intrínseca}
+Em escalas sub-20nm, cada átomo conta. A variabilidade deixa de ser um "ruído" paramétrico de processo para se tornar uma incerteza física fundamental.
+
+\subsubsection{Flutuação de Dopantes Aleatórios (RDF)}
+A tensão de limiar local varia devido à distribuição poissoniana de átomos dopantes na região de depleção. A desviação padrão é dada por:
+\begin{equation}
+    \sigma_{V_{th}, RDF} = \frac{q}{C_{ox}} \sqrt{\frac{N_A W_{dep}}{3 L_{eff} W_{eff}}}
+\end{equation}
+Em FinFETs não-dopados, $N_A \to 0$, teoricamente eliminando RDF. No entanto, dopantes da fonte/dreno podem difundir para o canal, reintroduzindo $N_A$ residual.
+
+\subsubsection{Rugosidade de Borda de Linha (LER)}
+A litografia não produz linhas perfeitamente retas. As bordas da barbatana (Fin) apresentam rugosidade estocástica descrita por uma função de autocorrelação $R(x)$:
+\begin{equation}
+    R(x) = \sigma_{LER}^2 e^{-|x|/\Lambda}
+\end{equation}
+onde $\sigma_{LER}$ é a amplitude RMS da rugosidade e $\Lambda$ é o comprimento de correlação.
+Esta rugosidade modulada a largura da barbatana $W_{fin}(x)$ ao longo do canal:
+\begin{equation}
+    W_{fin}(x) = \bar{W}_{fin} + \delta W(x)
+\end{equation}
+Como o potencial quântico depende de $W_{fin}$ ($E_n \propto 1/W_{fin}^2$), a LER cria flutuações severas no topo da barreira de potencial, espalhando elétrons e degradando a corrente $I_{ON}$. A variabilidade induzida por LER em FinFETs é frequentemente expressa como:
+\begin{equation}
+    \sigma_{V_{th}, LER} \propto \frac{\sigma_{LER}}{W_{fin}^3}
+\end{equation}
+A dependência cúbica inversa torna a LER o desafio mortal para o *scaling* de FinFETs abaixo de 7nm.
+
+\subsection{Confiabilidade do Backend (BEOL)}
+A alta densidade de corrente nos metais finos (interconexões) acentua a Eletromigração. O tempo médio para falha (MTTF) segue a equação de Black:
+\begin{equation}
+    MTTF = \frac{A}{J^n} e^{\frac{E_a}{k T}}
+\end{equation}
+O autoaquecimento do FinFET aumenta $T$, reduzindo exponencialmente a vida útil dos fios metálicos locais.

@@ -1,0 +1,46 @@
+\section{Física do Processo e Modelagem TCAD}
+
+A fabricação de dispositivos nanométricos como FinFETs exige um controle extremamente preciso dos perfis de dopagem e das geometrias. A simulação de processo (Process TCAD) baseia-se na solução numérica de equações diferenciais parciais que governam a cinética química e o transporte de átomos.
+
+\subsection{Implantação Iônica: Teoria LSS e Momentos Estatísticos}
+A introdução de dopantes é realizada principalmente por implantação iônica. A distribuição de profundidade dos íons implantados $C(x)$ não é perfeitamente Gaussiana, mas sim descrita por uma distribuição de Pearson tipo IV, que leva em conta a assimetria (skewness, $\gamma$) e a curtose ($\beta$).
+
+A função densidade de probabilidade $f(x)$ satisfaz a equação diferencial de Pearson:
+\begin{equation}
+    \frac{df(x)}{dx} = \frac{(x - R_p)f(x)}{b_0 + b_1 x + b_2 x^2}
+\end{equation}
+onde $R_p$ é o alcance projetado médio. Os coeficientes $b_n$ são funções dos quatro primeiros momentos da distribuição ($\mu_1, \mu_2, \mu_3, \mu_4$).
+
+Para modelar o efeito de canalização (channeling) em substratos cristalinos, uma cauda exponencial dupla é frequentemente adicionada à distribuição analítica:
+\begin{equation}
+    C(x) = C_{peak} \exp \left( -\frac{(x - R_p)^2}{2 \Delta R_p^2} \right) + C_{tail} \exp \left( -\frac{x}{\lambda_{chan}} \right)
+\end{equation}
+
+\subsection{Difusão de Impurezas: Segunda Lei de Fick Generalizada}
+Após a implantação, um recozimento térmico (RTA) é necessário para ativar os dopantes e reparar danos na rede. A redistribuição dos dopantes é governada pela equação de difusão não-linear. Em 3D, para uma espécie $A$:
+
+\begin{equation}
+    \frac{\partial C_A}{\partial t} = \nabla \cdot (D_{eff} \nabla C_A) \pm R_{recomb}
+\end{equation}
+
+Em nanoescala, a difusão não ocorre por troca simples, mas mediada por defeitos pontuais (lacunas $V$ e intersticiais $I$). O coeficiente de difusão efetivo torna-se dependente da concentração de defeitos:
+\begin{equation}
+    D_{eff} = D_A^I \frac{C_I}{C_I^{eq}} + D_A^V \frac{C_V}{C_V^{eq}}
+\end{equation}
+Isto acopla a equação de difusão do dopante a um sistema de equações de reação-difusão para os defeitos pontuais:
+\begin{align}
+    \frac{\partial C_I}{\partial t} &= \nabla \cdot (D_I \nabla C_I) - k_{IV}(C_I C_V - C_I^{eq} C_V^{eq}) \\
+    \frac{\partial C_V}{\partial t} &= \nabla \cdot (D_V \nabla C_V) - k_{IV}(C_I C_V - C_I^{eq} C_V^{eq})
+\end{align}
+Este sistema de equações acopladas explica fenômenos complexos como a Difusão Aumentada Transiente (TED), crítica para a definição de junções ultra-rasas (USJ) em FinFETs.
+
+\subsection{Oxidação Térmica: Modelo Deal-Grove Generalizado}
+A oxidação do silício para formar o gate oxide ou isolamento STI segue o modelo Deal-Grove. A espessura do óxido $X_{ox}$ cresce conforme:
+\begin{equation}
+    \frac{d X_{ox}}{dt} = \frac{B}{2X_{ox} + A}
+\end{equation}
+Para estruturas 3D complexas como o FinFET, o estresse mecânico viscoelástico gerado durante o crescimento do óxido altera a taxa de difusão do oxidante $D_{ox}$ e a taxa de reação de superfície $k_s$:
+\begin{equation}
+    D_{ox}(\sigma) = D_{ox0} \exp \left( -\frac{V_a \sigma_{avg}}{k_B T} \right)
+\end{equation}
+onde $\sigma_{avg}$ é o estresse hidrostático médio e $V_a$ é o volume de ativação. Isso resulta em um afinamento do óxido nos cantos da barbatana (corner thinning), que pode causar ruptura prematura do dielétrico (TDDB).

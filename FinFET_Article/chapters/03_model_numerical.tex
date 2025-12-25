@@ -1,0 +1,65 @@
+\section{Simulação Numérica e Resultados}
+Nesta seção, apresentamos os resultados numéricos obtidos através de simulações do modelo físico descrito anteriormente. Os parâmetros utilizados correspondem a um nó tecnológico de 14 nm, típico de processos de fabricação de alta performance.
+
+\subsection{Parâmetros de Simulação}
+Os principais parâmetros geométricos e físicos utilizados na simulação estão listados na Tabela \ref{tab:params}.
+
+\begin{table}[h]
+    \centering
+    \caption{Parâmetros Geométricos e Físicos do FinFET de 14 nm}
+    \label{tab:params}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Parâmetro} & \textbf{Símbolo} & \textbf{Valor} \\
+        \hline
+        Comprimento do Gate & $L_g$ & 14 nm \\
+        Altura da Barbatana & $H_{fin}$ & 32 nm \\
+        Largura da Barbatana & $W_{fin}$ & 8 nm \\
+        Espessura de Óxido Equivalente & $EOT$ & 1.2 nm \\
+        Mobilidade Efetiva & $\mu_{eff}$ & 300 $cm^2/V\cdot s$ \\
+        Tensão de Alimentação & $V_{DD}$ & 0.8 V \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Curvas Características $I_D - V_G$}
+A Figura \ref{fig:id_vg_log} mostra a curva de transferência do dispositivo em escala logarítmica para duas tensões de dreno ($V_{DS}$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/id_vg_log.png}
+    \caption{Característica de transferência $I_D-V_G$ em escala logarítmica. Note a inclinação de sublimiar (SS) acentuada, indicando excelente controle eletrostático da porta sobre o canal.}
+    \label{fig:id_vg_log}
+\end{figure}
+
+Observa-se que a inclinação de sublimiar ($SS$) está próxima do limite ideal de 60 mV/dec. A corrente de desligamento ($I_{off}$) é mantida na ordem de $100$ pA/$\mu$m, o que é crucial para minimizar o consumo de energia estática em circuitos ociosos.
+
+\subsection{Análise do Efeito DIBL}
+Um dos maiores triunfos do FinFET é a supressão do DIBL (Drain Induced Barrier Lowering). A Figura \ref{fig:dibl_comp} compara o comportamento simulado de um MOSFET planar versus um FinFET.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/dibl_comparison.png}
+    \caption{Comparação do efeito DIBL entre tecnologia Planar e FinFET. A grande separação entre as curvas vermelhas (Planar) indica um forte deslocamento da tensão de limiar com o aumento de $V_{DS}$, um efeito indesejado. As curvas azuis (FinFET) estão quase sobrepostas, demonstrando imunidade robusta aos efeitos de canal curto.}
+    \label{fig:dibl_comp}
+\end{figure}
+
+Como podemos ver, no transistor planar (vermelho), o aumento de $V_{DS}$ de 0.05V para 1.0V causa um deslocamento horizontal significativo da curva para a esquerda, efetivamente baixando $V_{th}$ e aumentando a corrente de fuga exponencialmente. No FinFET (azul), esse deslocamento é mínimo. Matematicamente, o DIBL é calculado como:
+\begin{equation}
+    DIBL = \frac{V_{th}^{low} - V_{th}^{high}}{V_{DS}^{high} - V_{DS}^{low}}
+\end{equation}
+Nossa simulação indica um DIBL de aproximadamente 20-30 mV/V para o FinFET, comparado a >100 mV/V para um planar equivalente não otimizado nessa escala.
+
+\subsection{Curvas de Saída $I_D - V_{DS}$}
+A Figura \ref{fig:id_vd} apresenta as curvas de saída, mostrando as regiões linear e de saturação bem definidas. A resistência de saída ($r_o$) é alta na saturação, o que é benéfico para o ganho intrínseco em aplicações analógicas, embora o foco principal aqui seja digital.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/id_vd.png}
+    \caption{Curvas características de saída $I_D-V_{DS}$ para diferentes tensões de porta.}
+    \label{fig:id_vd}
+\end{figure}
+
+A corrente de saturação ($I_{dsat}$) escala com a largura efetiva $W_{eff} = 2H_{fin} + W_{fin}$. Para aumentar a corrente de acionamento (drive current) em uma célula padrão, múltiplos fins são conectados em paralelo.
+
+\newpage

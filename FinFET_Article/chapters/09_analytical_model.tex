@@ -1,0 +1,95 @@
+\section{Modelagem Analítica Avançada da Eletrostática}
+
+\subsection{Solução da Equação de Poisson 3D (Aproximação Parabólica)}
+Para obter uma solução analítica fechada para o potencial $\phi(x,y,z)$, assumimos que o perfil de potencial dentro da barbatana segue uma forma parabólica. Esta é uma aproximação válida para FinFETs totalmente deplecionados (FDSOI/FinFET).
+
+\begin{equation}
+    \phi(x,y,z) = c_0(z) + c_1(z) x + c_2(z) x^2 + c_3(z) y + c_4(z) y^2
+\end{equation}
+
+Substituindo na equação de Poisson $\nabla^2 \phi = q N_A / \epsilon_{Si}$, e aplicando as condições de contorno de porta ($V_{GS} - V_{FB}$), obtemos o potencial central $\phi_c(y)$:
+
+\begin{equation}
+    \frac{d^2 \phi_c}{dy^2} - \frac{\phi_c}{\lambda^2} = -\frac{q N_A}{\epsilon_{Si}}
+\end{equation}
+
+\subsection{Comprimento Natural de Escala ($\lambda$)}
+O parâmetro $\lambda$ define a distância sobre a qual o campo elétrico do dreno penetra no canal. Para um FinFET tri-gate:
+\begin{equation}
+    \lambda = \sqrt{\frac{\epsilon_{Si}}{2\epsilon_{ox}} W_{fin} t_{ox} \left(1 + \frac{\epsilon_{ox} W_{fin}}{4 \epsilon_{Si} H_{fin}}\right)^{-1}}
+\end{equation}
+Quanto menor o $\lambda$, melhor o controle de canal curto. Para $L_g > 1.5 \lambda$, os efeitos de canal curto são suprimidos.
+
+\subsection{Swing de Sublimiar Analítico ($SS$)}
+Derivando a equação da corrente de difusão, o Subthreshold Swing ideal é:
+\begin{equation}
+    SS = \ln(10) \frac{k_B T}{q} \left( 1 + \frac{C_{d}}{C_{ox}} \right)
+\end{equation}
+No FinFET, a capacitância de depleção $C_d \approx 0$ (corpo totalmente deplecionado), levando ao limite teórico de $SS \approx 60$ mV/dec a 300K.
+
+\subsection{Variabilidade: Flutuação de Dopantes Aleatórios (RDF)}
+A variabilidade na tensão de limiar $\sigma_{Vth}$ devido à natureza discreta dos dopantes segue a lei de Pelgrom generalizada para volumes 3D:
+\begin{equation}
+    \sigma_{Vth} = \frac{q}{C_{ox}} \sqrt{\frac{N_A W_{dep}}{3 L W}}
+\end{equation}
+Como FinFETs usam canal não-dopado (ou levemente dopado), o termo $N_A$ é pequeno, tornando o FinFET intrinsecamente mais imune a RDF do que MOSEFTs planares.
+
+
+\subsection{Modelo da Fonte Virtual (Virtual Source Model - VSM)}
+O modelo de fonte virtual (VSM) é uma abordagem física semi-empírica que captura a essência do transporte em nanotransistores. O ponto de potencial máximo na barreira (o "topo da colina" na Figura \ref{fig:barrier_3d}) é chamado de Fonte Virtual.
+
+\subsection{Correções Quânticas: O Modelo de Gradiente de Densidade (Density Gradient)}
+Para evitar o custo computacional total do NEGF em simulações de circuito (TCAD compacto), utiliza-se o modelo de Gradiente de Densidade. Ele introduz um termo de correção quântica $\Lambda$ na equação de deriva-difusão clássica.
+
+A densidade de elétrons é modificada para:
+\begin{equation}
+    n = n_i e^{\frac{q(\phi - \phi_n + \Lambda)}{k_B T}}
+\end{equation}
+onde o potencial de correção quântica $\Lambda$ satisfaz a equação diferencial não-linear:
+\begin{equation}
+    \Lambda = -\frac{\hbar^2}{12 m^* q} \left[ \nabla^2 \ln(n) + \frac{1}{2} (\nabla \ln n)^2 \right]
+\end{equation}
+Em FinFETs, isso captura o afastamento do centróide de carga da interface (Dark Space) sem resolver Schrödinger explicitamente. Isso é essencial para prever corretamente a capacitância de porta ($C_{gg}$) que é reduzida devido a este efeito:
+\begin{equation}
+    \frac{1}{C_{tot}} = \frac{1}{C_{ox}} + \frac{1}{C_{quant}}
+\end{equation}
+onde $C_{quant}$ modela a "espessura escura" efetiva da camada de inversão.
+
+A carga na fonte virtual $Q_{ix0}$ é controlada pela capacitância da porta:
+\begin{equation}
+    Q_{ix0} = C_{inv} n SS \frac{k_B T}{q} \ln \left( 1 + \exp \left( \frac{V_{GS}' - (V_{th} - \alpha V_{DS})}{n k_B T/q} \right) \right)
+\end{equation}
+onde $V_{GS}'$ é a tensão de porta efetiva e $\alpha$ é o DIBL.
+
+A velocidade de injeção $v_{inj}$ na fonte virtual não é a velocidade de saturação clássica, mas sim a velocidade térmica unidirecional limitada pelo espalhamento:
+\begin{equation}
+    v_{inj} = v_{therm} \cdot \left( \frac{1 - r}{1 + r} \right)
+\end{equation}
+onde $r$ é o coeficiente de reflexão (backscattering). No limite balístico ($r=0$), $v_{inj} = v_{therm}$.
+A corrente de dreno é então o produto da carga e da velocidade:
+\begin{equation}
+    I_{DS} = W_{eff} Q_{ix0} v_{inj} F_{sat}(V_{DS})
+\end{equation}
+onde $F_{sat}$ é uma função de saturação empírica:
+\begin{equation}
+    F_{sat} = \frac{V_{DS}/V_{Dsat}}{(1 + (V_{DS}/V_{Dsat})^\beta)^{1/\beta}}
+\end{equation}
+Este modelo conecta a física balística (através de $v_{inj}$) com a eletrostática clássica ($C_{inv}$), fornecendo uma descrição compacta e precisa para FinFETs.
+
+\subsection{Correções Quânticas: O Modelo de Gradiente de Densidade (Density Gradient)}
+Para evitar o custo computacional total do NEGF em simulações de circuito (TCAD compacto), utiliza-se o modelo de Gradiente de Densidade. Ele introduz um termo de correção quântica $\Lambda$ na equação de deriva-difusão clássica.
+
+A densidade de elétrons é modificada para:
+\begin{equation}
+    n = n_i e^{\frac{q(\phi - \phi_n + \Lambda)}{k_B T}}
+\end{equation}
+onde o potencial de correção quântica $\Lambda$ satisfaz a equação diferencial não-linear:
+\begin{equation}
+    \Lambda = -\frac{\hbar^2}{12 m^* q} \left[ \nabla^2 \ln(n) + \frac{1}{2} (\nabla \ln n)^2 \right]
+\end{equation}
+Em FinFETs, isso captura o afastamento do centróide de carga da interface (Dark Space) sem resolver Schrödinger explicitamente. Isso é essencial para prever corretamente a capacitância de porta ($C_{gg}$) que é reduzida devido a este efeito:
+\begin{equation}
+    \frac{1}{C_{tot}} = \frac{1}{C_{ox}} + \frac{1}{C_{quant}}
+\end{equation}
+onde $C_{quant}$ modela a "espessura escura" efetiva da camada de inversão.
+

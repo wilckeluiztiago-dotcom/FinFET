@@ -1,0 +1,106 @@
+\babel@toc {portuguese}{}\relax 
+\contentsline {section}{\numberline {1}Introdução e Contexto Histórico}{7}{section.1}%
+\contentsline {subsection}{\numberline {1.1}A Era da Escala Dennard e seus Limites}{7}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}A Revolução 3D: O Surgimento do FinFET}{7}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Conceito Intuitivo: O Transistor como uma Torneira}{7}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Contexto Histórico e a Lei de Moore}{8}{subsection.1.4}%
+\contentsline {section}{\numberline {2}Física do Dispositivo e Modelagem Matemática}{9}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Analogia com BJT e Terminologia}{9}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Estrutura Típica e Confinamento Quântico}{10}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}Física Quântica: Subbandas e Densidade de Estados}{10}{subsubsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.3}Equação de Poisson 3D}{11}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Confinamento Quântico}{12}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Desenho esquemático de Elétrons Confinados}{12}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Visualização da Camada de Inversão e Densidade Eletrônica}{13}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}Transporte Balístico e Formalismo de Landauer}{14}{subsection.2.7}%
+\contentsline {subsection}{\numberline {2.8}Mecanismo de Injeção e Coleta de Elétrons (Analogia Emissor-Coletor)}{15}{subsection.2.8}%
+\contentsline {subsection}{\numberline {2.9}Comportamento Microscópico: Espalhamento vs. Balístico}{16}{subsection.2.9}%
+\contentsline {subsection}{\numberline {2.10}Tunelamento Quântico e Paisagem de Energia 3D}{16}{subsection.2.10}%
+\contentsline {subsection}{\numberline {2.11}Modelagem da Capacitância de Porta}{17}{subsection.2.11}%
+\contentsline {subsection}{\numberline {2.12}Efeitos de Canal Curto (SCE)}{18}{subsection.2.12}%
+\contentsline {subsection}{\numberline {2.13}Dependência da Temperatura e Dispersão de Fonôns}{18}{subsection.2.13}%
+\contentsline {section}{\numberline {3}Simulação Numérica e Resultados}{19}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Parâmetros de Simulação}{19}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Curvas Características $I_D - V_G$}{20}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Análise do Efeito DIBL}{20}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Curvas de Saída $I_D - V_{DS}$}{21}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Confiabilidade e Física da Variabilidade}{23}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Bias Temperature Instability (BTI): O Modelo Reação-Difusão}{23}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Variabilidade Estatística Intrínseca}{23}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Flutuação de Dopantes Aleatórios (RDF)}{24}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Rugosidade de Borda de Linha (LER)}{24}{subsubsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.3}Confiabilidade do Backend (BEOL)}{24}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Aplicações em GPUs e Computação de Alto Desempenho}{25}{section.5}%
+\contentsline {subsection}{\numberline {5.1}O Papel do FinFET em GPUs}{25}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Case Study: Arquiteturas de GPU Recentes}{26}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Impacto na Física de Jogos e Renderização}{26}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Desafios Futuros: O Limite Térmico}{27}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Osciladores em Anel (Ring Oscillators) e Métricas de AC}{27}{subsection.5.5}%
+\contentsline {section}{\numberline {6}Detalhes do Processo de Fabricação: O Desafio da Litografia}{28}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Litografia e SADP (Self-Aligned Double Patterning)}{28}{subsection.6.1}%
+\contentsline {subsubsection}{\numberline {6.1.1}O Fluxo SADP}{28}{subsubsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.2}Gate Stack e High-k Metal Gate (HKMG)}{29}{subsection.6.2}%
+\contentsline {section}{\numberline {7}Formalismo da Função de Green Fora do Equilíbrio (NEGF)}{30}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Discretização do Hamiltoniano (Método de Diferenças Finitas)}{30}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Funções de Autoenergia ($\Sigma _S, \Sigma _D$)}{31}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}A Função de Green Retardada ($G^R$)}{31}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Densidade Espectral e Transporte}{31}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Carga Eletrônica Fora do Equilíbrio}{32}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Acoplamento Spin-Órbita (SOC)}{32}{subsection.7.6}%
+\contentsline {subsection}{\numberline {7.7}Espalhamento Inelástico: Aproximação de Born Autoconsistente (SCBA)}{33}{subsection.7.7}%
+\contentsline {subsection}{\numberline {7.8}Algoritmo Autoconsistente Schrödinger-Poisson}{33}{subsection.7.8}%
+\contentsline {section}{\numberline {8}Modelagem Analítica Avançada da Eletrostática}{34}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Solução da Equação de Poisson 3D (Aproximação Parabólica)}{34}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Comprimento Natural de Escala ($\lambda $)}{34}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Swing de Sublimiar Analítico ($SS$)}{34}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Variabilidade: Flutuação de Dopantes Aleatórios (RDF)}{35}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Modelo da Fonte Virtual (Virtual Source Model - VSM)}{35}{subsection.8.5}%
+\contentsline {subsection}{\numberline {8.6}Correções Quânticas: O Modelo de Gradiente de Densidade (Density Gradient)}{35}{subsection.8.6}%
+\contentsline {subsection}{\numberline {8.7}Correções Quânticas: O Modelo de Gradiente de Densidade (Density Gradient)}{36}{subsection.8.7}%
+\contentsline {section}{\numberline {9}Física Térmica em Nanoescala e Equação de Boltzmann para Fônons}{37}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Equação de Difusão de Calor 3D}{37}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Condições de Contorno}{38}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Transporte de Fônons: Além de Fourier}{38}{subsection.9.3}%
+\contentsline {section}{\numberline {10}Física do Processo e Modelagem TCAD}{39}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Implantação Iônica: Teoria LSS e Momentos Estatísticos}{39}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Difusão de Impurezas: Segunda Lei de Fick Generalizada}{39}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Oxidação Térmica: Modelo Deal-Grove Generalizado}{40}{subsection.10.3}%
+\contentsline {section}{\numberline {11}Formalismo de Wigner: Uma Abordagem do Espaço de Fase}{40}{section.11}%
+\contentsline {subsection}{\numberline {11.1}A Transformada de Wigner}{41}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}A Equação de Transporte de Wigner (WTE)}{41}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}Expansão de Taylor e o Limite Clássico}{41}{subsection.11.3}%
+\contentsline {subsection}{\numberline {11.4}Discretização Numérica em Malha de Espaço de Fase}{42}{subsection.11.4}%
+\contentsline {section}{\numberline {12}Variabilidade Estocástica Avançada e Equações Diferenciais Estocásticas}{42}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Modelagem de Rugosidade de Borda de Linha (LER) com SDEs}{42}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}Flutuação de Função Trabalho (WKF) por Grãos Metálicos}{43}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}Impacto na Corrente de Dreno: Expansão de Itô}{43}{subsection.12.3}%
+\contentsline {section}{\numberline {13}FinFETs como Qubits de Spin para Computação Quântica}{44}{section.13}%
+\contentsline {subsection}{\numberline {13.1}Hamiltoniano de Spin-Órbita em Nanocanais}{44}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}Dinâmica de Rabi e Equação Mestra de Lindblad}{44}{subsection.13.2}%
+\contentsline {subsection}{\numberline {13.3}Bloqueio de Spin de Pauli em Pontos Quânticos Duplos}{45}{subsection.13.3}%
+\contentsline {subsection}{\numberline {13.4}Desafios Materiais: Purificação Isotópica e Splitting de Vale}{45}{subsection.13.4}%
+\contentsline {subsubsection}{\numberline {13.4.1}Purificação Isotópica do Silício-28}{45}{subsubsection.13.4.1}%
+\contentsline {subsubsection}{\numberline {13.4.2}Valley-Orbit Coupling}{46}{subsubsection.13.4.2}%
+\contentsline {section}{\numberline {14}Física de FinFETs Criogênicos}{46}{section.14}%
+\contentsline {subsection}{\numberline {14.1}Congelamento de Portadores (Freeze-out)}{46}{subsection.14.1}%
+\contentsline {subsection}{\numberline {14.2}Aumento da Mobilidade e Saturação}{46}{subsection.14.2}%
+\contentsline {subsection}{\numberline {14.3}Deslocamento da Tensão de Limiar}{47}{subsection.14.3}%
+\contentsline {section}{\numberline {15}Conclusão do Capítulo}{47}{section.15}%
+\contentsline {section}{\numberline {16}Tendências Futuras: Além do FinFET}{47}{section.16}%
+\contentsline {subsection}{\numberline {16.1}Gate-All-Around (GAA) Nanosheets}{47}{subsection.16.1}%
+\contentsline {subsection}{\numberline {16.2}Forksheet FETs}{48}{subsection.16.2}%
+\contentsline {subsection}{\numberline {16.3}Complementary FET (CFET)}{48}{subsection.16.3}%
+\contentsline {subsection}{\numberline {16.4}Transistores de Materiais 2D (TMDs)}{48}{subsection.16.4}%
+\contentsline {subsection}{\numberline {16.5}Integração 3D Heterogênea (Chiplets)}{48}{subsection.16.5}%
+\contentsline {section}{\numberline {17}Computação Neuromórfica com FinFETs}{49}{section.17}%
+\contentsline {subsection}{\numberline {17.1}O Neurônio Leaky Integrate-and-Fire (LIF)}{49}{subsection.17.1}%
+\contentsline {subsection}{\numberline {17.2}Sinapses Memristivas e STDP}{49}{subsection.17.2}%
+\contentsline {section}{\numberline {18}Conclusão do Capítulo}{50}{section.18}%
+\contentsline {section}{\numberline {19}Conclusão}{50}{section.19}%
+\contentsline {section}{\numberline {A}Códigos de Simulação em Python}{50}{appendix.A}%
+\contentsline {subsection}{\numberline {A.1}Script Completo: finfet\_sim.py}{51}{subsection.A.1}%
+\contentsline {subsection}{\numberline {A.2}Script de Simulação Térmica 3D: thermal\_sim.py}{54}{subsection.A.2}%
+\contentsline {subsection}{\numberline {A.3}Script de Simulação de Processo: process\_sim.py}{56}{subsection.A.3}%
+\contentsline {section}{\numberline {B}Derivações Matemáticas Adicionais}{57}{appendix.B}%
+\contentsline {subsection}{\numberline {B.1}Solução da Equação de Poisson 1D}{57}{subsection.B.1}%
+\contentsline {subsection}{\numberline {B.2}Dedução Simplificada do Swing de Sublimiar (SS)}{57}{subsection.B.2}%

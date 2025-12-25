@@ -1,0 +1,88 @@
+\section{Detalhes do Processo de Fabricação: O Desafio da Litografia}
+
+A transição para dispositivos FinFET não foi apenas uma mudança de design, mas uma revolução na manufatura. A criação de estruturas verticais ("fins") com larguras de 7-10 nm, mantendo uma altura significativa (30-40 nm), exige uma proporção de aspecto (aspect ratio) desafiadora e precisão sub-nanométrica.
+
+\subsection{Litografia e SADP (Self-Aligned Double Patterning)}
+A litografia óptica convencional, usando luz ultravioleta profunda (DUV) com comprimento de onda de 193 nm, não consegue resolver diretamente estruturas ("pitch") menores que ~80 nm devido ao limite de difração de Rayleigh:
+\begin{equation}
+    R = k_1 \frac{\lambda}{NA}
+\end{equation}
+Para superar isso sem migrar imediatamente para EUV (Extreme Ultraviolet), a indústria adotou técnicas de "Multi-Patterning", sendo a mais comum o SADP (\textit{Self-Aligned Double Patterning}).
+
+\subsubsection{O Fluxo SADP}
+O processo SADP permite dobrar a densidade de linhas par uma dada máscara litográfica. O fluxo básico é:
+\begin{enumerate}
+    \item \textbf{Deposição do Mandril}: Um material sacrificial (ex: Silício Amorfo) é depositado e padronizado usando litografia convencional com um pitch relaxado ($P$).
+    \item \textbf{Deposição de Espaçador}: Uma camada fina de material dielétrico (ex: $Si_3N_4$) é depositada uniformemente sobre o mandril usando ALD (\textit{Atomic Layer Deposition}) para garantir conformidade perfeita. A espessura dessa camada define a largura final da barbatana ($W_{fin}$).
+    \item \textbf{Etch do Espaçador}: Um ataque anisotrópico (RIE - \textit{Reactive Ion Etching}) remove o espaçador das superfícies horizontais, deixando-o apenas nas paredes laterais do mandril.
+    \item \textbf{Remoção do Mandril}: O material do mandril é removido seletivamente, deixando apenas os "loops" de espaçadores.
+    \item \textbf{Transferência de Padrão}: O padrão dos espaçadores é transferido para o substrato de silício por ataque químico, criando duas barbatanas para cada linha original de mandril. O pitch efetivo torna-se $P/2$.
+\end{enumerate}
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[scale=0.7]
+        % Mandrel definition
+        \fill[gray!30] (0,0) rectangle (2,3);
+        \node at (1,1.5) {Mandril};
+        \node at (1, -0.5) {1. Litografia};
+        
+        % Spacer Deposition
+        \draw[thick] (4,0) -- (4,3) -- (6,3) -- (6,0);
+        \fill[red!30] (3.8,0) rectangle (4,3); % Left wall
+        \fill[red!30] (6,0) rectangle (6.2,3); % Right wall
+        \fill[red!30] (3.8,3) rectangle (6.2,3.2); % Top
+        \fill[gray!30] (4,0) rectangle (6,3);
+        \node at (5, -0.5) {2. Deposição (ALD)};
+
+        % Spacer Etch
+        \fill[red!30] (8,0) rectangle (8.2,3); % Left wall
+        \fill[red!30] (10,0) rectangle (10.2,3); % Right wall
+        \fill[gray!30] (8.2,0) rectangle (10,3);
+        \node at (9, -0.5) {3. Etch Anisotrópico};
+
+        % Mandrel Removal
+        \fill[red!30] (12,0) rectangle (12.2,3); % Left wall
+        \fill[red!30] (14,0) rectangle (14.2,3); % Right wall
+        \node at (13, -0.5) {4. Remoção Mandril};
+    \end{tikzpicture}
+    \caption{Ilustração simplificada do processo de Self-Aligned Double Patterning (SADP) para definir as barbatanas.}
+\end{figure}
+
+\subsection{Gate Stack e High-k Metal Gate (HKMG)}
+Após a definição das barbatanas, a formação do gate é crítica. O uso de óxido de silício ($SiO_2$) como dielétrico de porta atingiu seus limites em ~2 nm devido ao tunelamento quântico direto de elétrons, que causa correntes de fuga de porta inaceitáveis.
+
+\begin{equation}
+    J_{gate} \propto e^{-2t_{ox}\sqrt{2m^*\phi_B}/\hbar}
+\end{equation}
+
+Para reduzir $J_{gate}$ mantendo a capacitância de acoplamento alta ($C_{ox} = \epsilon A / t_{ox}$), utiliza-se materiais com alta constante dielétrica (High-k), como óxido de háfnio ($HfO_2$, $\kappa \approx 25$). Isso permite o uso de uma espessura física maior ($t_{phys}$) para a mesma espessura elétrica efetiva ($EOT$):
+\begin{equation}
+    EOT = t_{phys} \left( \frac{\epsilon_{SiO2}}{\epsilon_{high-k}} \right)
+\end{equation}
+
+
+O processo de fabricação do gate geralmente segue a abordagem \textit{Gate-Last} (ou \textit{Replacement Metal Gate} - RMG). Nele, um "dummy gate" de polissilício é formado primeiro para auto-alinhar as regiões de fonte e dreno durante a implantação iônica e recozimento (annealing). Posteriormente, o dummy gate é removido e substituído pelo stack High-k e Metal Gate complexo, evitando que os materiais sensíveis do gate sejam expostos às altas temperaturas de ativação dos dopantes ($>1000 ^\circ C$).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.2]
+        % Layers
+        \fill[gray!20] (0,0) rectangle (5,1); \node at (2.5,0.5) {Si Channel};
+        \fill[blue!10] (0,1) rectangle (5,1.2); \node[right] at (5,1.1) {$\text{SiO}_2$ Interface (IL) $\sim 0.5$nm};
+        \fill[red!20] (0,1.2) rectangle (5,2.0); \node at (2.5,1.6) {High-k ($\text{HfO}_2$) $\sim 2$nm};
+        \fill[gray!50] (0,2.0) rectangle (5,2.5); \node at (2.5,2.25) {Metal Gate (TiN/TaN)};
+        \fill[orange!30] (0,2.5) rectangle (5,3.5); \node at (2.5,3.0) {Poly-Si / Contact};
+
+        % Dipoles
+        \foreach \x in {0.5, 1.5, ..., 4.5}
+            \draw[->, thick, blue] (\x, 1.1) -- (\x, 1.3);
+        \node[right, blue] at (5, 1.5) {Dipolos de Interface ($V_{th}$ Tuning)};
+
+        % EOT Label
+        \draw[<->] (-0.5, 1) -- (-0.5, 2.0) node[midway, left] {EOT};
+    \end{tikzpicture}
+    \caption{Estrutura detalhada do stack de porta High-k/Metal Gate (HKMG). A camada interfacial (IL) é crucial para a qualidade da mobilidade, enquanto o dipolo na interface High-k ajuda a ajustar a Tensão de Limiar efetiva.}
+    \label{fig:hkmg_stack}
+\end{figure}
+

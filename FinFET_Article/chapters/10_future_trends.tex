@@ -1,0 +1,71 @@
+\section{Tendências Futuras: Além do FinFET}
+À medida que a Lei de Moore empurra a escala dos transistores para abaixo de 3nm, a arquitetura FinFET tradicional enfrenta limitações severas, principalmente relacionadas à altura da barbatana (Fin Bending) e à eletrostática insuficiente. Novas arquiteturas estão emergindo para substituir o FinFET.
+
+\subsection{Gate-All-Around (GAA) Nanosheets}
+A evolução natural do FinFET é o Gate-All-Around (GAA). Em vez de uma barbatana vertical controlada por 3 lados, a estrutura do canal é modificada para "nanolâminas" (nanosheets) horizontais empilhadas, completamente cercadas pelo gate.
+\begin{itemize}
+    \item \textbf{Controle Eletrostático}: Como o gate envolve 100\% do canal, o controle é ideal ($SS \approx 60$ mV/dec).
+    \item \textbf{Largura Variável}: Diferente do FinFET, onde a largura é quantizada pelo número de barbatanas (W = $N_{fin} \times (2H_{fin} + W_{fin})$), em nanosheets a largura $W_{sheet}$ pode ser ajustada continuamente pela litografia, oferecendo flexibilidade de design para otimizar Potência vs Performance.
+\end{itemize}
+
+\subsection{Forksheet FETs}
+Para aumentar ainda mais a densidade, o Forksheet FET propõe aproximar os dispositivos N e P reduzindo a separação entre eles. Um dielétrico de parede central é usado para isolar os gates N e P, permitindo um *scaling* agressivo do passo do contato gate-to-gate (CPP).
+
+\subsection{Complementary FET (CFET)}
+O CFET representa a mudança de paradigma mais radical para a era Ångström. Em vez de colocar transistores N-MOS e P-MOS lado a lado, o CFET empilha-os \textit{verticalmente} (monolithic 3D).
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        % Substrate
+        \fill[gray!40] (0,0) rectangle (4,0.5);
+        % Bottom Transistor (N-MOS)
+        \fill[blue!30] (1,0.5) rectangle (3,1.5); \node at (2,1) {N-MOS};
+        % Isolation
+        \fill[black!80] (1,1.5) rectangle (3,1.7);
+        % Top Transistor (P-MOS)
+        \fill[red!30] (1,1.7) rectangle (3,2.7); \node at (2,2.2) {P-MOS};
+        % Gate Stack (Common)
+        \draw[thick] (0.5, 0.5) rectangle (3.5, 2.7); \node at (0.2, 1.5) {Gate};
+    \end{tikzpicture}
+    \caption{Conceito simplificado do CFET: Empilhamento vertical de dispositivos N e P para dobrar a densidade de área.}
+\end{figure}
+Esta arquitetura elimina a área de isolamento horizontal, teoricamente dobrando a densidade de transistores por unidade de área de *footprint*.
+
+\subsection{Transistores de Materiais 2D (TMDs)}
+No limite final de escala, o silício perde mobilidade quando muito fino ($<3$nm). Materiais bidimensionais como Dissulfeto de Molibdênio ($MoS_2$) ou Diseleneto de Tungstênio ($WSe_2$) mantém alta mobilidade mesmo em espessuras de monocamada atômica (~0.7nm), tornando-os candidatos ideais para canais GAA em nós sub-1nm.
+
+\subsection{Integração 3D Heterogênea (Chiplets)}
+O fim do *scaling* monolítico levou à era dos Chiplets. Em vez de fabricar um SoC gigante em um processo de ponta (caro e com baixo rendimento), funcionalidades distintas (CPU, GPU, I/O) são fabricadas em processos otimizados e integradas em um pacote 3D avançado usando *Through-Silicon Vias* (TSVs) e ligação híbrida. Isso permite que sistemas baseados em FinFET (para lógica legada) coexistam com GAA (para núcleos de alta performance) no mesmo pacote.
+
+\section{Computação Neuromórfica com FinFETs}
+A computação inspirada no cérebro (neuromórfica) busca emular a eficiência energética das redes neurais biológicas (~20 Watts para o cérebro humano) em hardware de silício. FinFETs operando na região de subthreshold são ideais para implementar modelos de neurônios pulsantes (Spiking Neural Networks - SNNs).
+
+\subsection{O Neurônio Leaky Integrate-and-Fire (LIF)}
+O modelo LIF é a base para neurônios de silício. A dinâmica do potencial de membrana $V_{mem}(t)$ é análoga à carga em um capacitor $C_{mem}$ com um vazamento (leakage) condutivo $g_{leak}$:
+
+\begin{equation}
+    C_{mem} \frac{dV_{mem}}{dt} = -g_{leak}(V_{mem} - E_{L}) + I_{syn}(t)
+\end{equation}
+
+Onde $E_{L}$ é o potencial de repouso e $I_{syn}(t)$ é a corrente sináptica de entrada. Em um circuito FinFET, $g_{leak}$ é implementado por um transistor polarizado no regime fraco, onde a condutância $g_{ds}$ depende exponencialmente da tensão de gate:
+\begin{equation}
+    g_{leak} \propto \frac{W}{L} I_0 \exp\left( \frac{V_{GS} - V_{th}}{n V_T} \right)
+\end{equation}
+
+Quando $V_{mem}$ atinge um limiar $V_{th,spike}$, o neurônio dispara um pulso (spike) e $V_{mem}$ é resetado para $V_{reset}$.
+
+\subsection{Sinapses Memristivas e STDP}
+A plasticidade sináptica (aprendizado) é implementada através da regra STDP (Spike-Timing Dependent Plasticity). A variação do peso sináptico $\Delta w$ depende da diferença de tempo $\Delta t = t_{post} - t_{pre}$ entre os disparos dos neurônios pós e pré-sinápticos:
+
+\begin{equation}
+    \Delta w(\Delta t) = 
+    \begin{cases} 
+    A_+ \exp(-\Delta t/\tau_+) & \text{se } \Delta t > 0 \\
+    -A_- \exp(\Delta t/\tau_-) & \text{se } \Delta t < 0 
+    \end{cases}
+\end{equation}
+
+Em arquiteturas avançadas, dispositivos de memória emergentes (RRAM, MRAM) são integrados no *Back-End-of-Line* (BEOL) sobre os FinFETs para atuar como sinapses não-voláteis, permitindo inferência de IA "in-memory" com latência extremamente baixa.
+
+\section{Conclusão do Capítulo}
+A evolução do FinFET para além da Lei de Moore clássica envolvet uma diversificação funcional (More-than-Moore). Seja estendendo a escala com GAA/CFETs, explorando a física quântica para Qubits, ou mimetizando a biologia em chips neuromórficos, a estrutura de barbatana provou ser uma das invenções mais versáteis da história da microeletrônica.
